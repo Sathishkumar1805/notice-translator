@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { z } from 'zod';
 import styles from './UploadForm.module.css';
 
@@ -14,6 +14,15 @@ export function UploadForm({ busy, onFile }: Props) {
   const [file, setFile] = useState<File>();
   const [samples, setSamples] = useState<Sample[]>([]);
   const [chosen, setChosen] = useState(0);
+  const input = useRef<HTMLInputElement>(null);
+
+  const clear = () => {
+    setFile(undefined);
+    if (input.current) {
+      input.current.value = '';
+      input.current.focus(); // the Clear button disappears, so keep keyboard focus nearby
+    }
+  };
 
   useEffect(() => {
     fetch('/samples/index.json')
@@ -43,6 +52,7 @@ export function UploadForm({ busy, onFile }: Props) {
         <label htmlFor="notice-file">PDF or photo (JPEG or PNG), up to 10 MB and 10 pages</label>
         <input
           id="notice-file"
+          ref={input}
           type="file"
           accept="application/pdf,image/jpeg,image/png"
           onChange={(e) => setFile(e.target.files?.[0])}
@@ -50,6 +60,11 @@ export function UploadForm({ busy, onFile }: Props) {
         <button type="submit" disabled={busy || !file}>
           Explain this notice
         </button>
+        {file && (
+          <button type="button" onClick={clear} disabled={busy}>
+            Clear selection
+          </button>
+        )}
       </form>
       <div className={styles.panel}>
         <h2>No notice handy?</h2>

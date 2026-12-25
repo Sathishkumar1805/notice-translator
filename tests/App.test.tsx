@@ -38,6 +38,17 @@ describe('App states', () => {
     expect(screen.getByRole('button', { name: 'Explain this notice' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Try a sample notice' })).toBeInTheDocument();
   });
+  it('clears the chosen file', async () => {
+    serve({});
+    render(<App />);
+    const input = screen.getByLabelText<HTMLInputElement>(/PDF or photo/);
+    await userEvent.upload(input, new File(['x'], 'n.png', { type: 'image/png' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
+    expect(input.files).toHaveLength(0);
+    expect(input).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Explain this notice' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Clear selection' })).not.toBeInTheDocument();
+  });
   it('announces loading', async () => {
     serve('pending');
     await upload();
