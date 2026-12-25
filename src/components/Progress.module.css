@@ -1,0 +1,4 @@
+.progress progress { width: 100%; accent-color: var(--accent); }
+.progress ol { padding-left: 1.5rem; }
+.current { font-weight: 700; }
+.done { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

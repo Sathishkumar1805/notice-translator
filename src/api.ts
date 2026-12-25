@@ -1,5 +1,5 @@
 import { ERROR_MESSAGES } from '../shared/errors';
-import { ALLOWED_TYPES, createdJobSchema, jobViewSchema, MAX_BYTES, type JobView } from '../shared/schema';
+import { ALLOWED_TYPES, createdJobSchema, jobViewSchema, MAX_BYTES, type JobView, type Stage } from '../shared/schema';
 import { apiUrl } from './config';
 
 export class UserError extends Error {}
@@ -35,12 +35,13 @@ export async function submitNotice(file: File): Promise<string> {
   return jobId;
 }
 
-export async function waitForResult(jobId: string, signal: AbortSignal, interval = 2000): Promise<JobView> {
+export async function waitForResult(jobId: string, signal: AbortSignal, onStage: (stage: Stage) => void, interval = 1500): Promise<JobView> {
   const deadline = Date.now() + 10 * 60 * 1000;
   while (Date.now() < deadline) {
     signal.throwIfAborted();
     const view = jobViewSchema.parse(await call(`/jobs/${jobId}`, { signal }));
     if (view.status === 'SUCCEEDED' || view.status === 'FAILED') return view;
+    if (view.stage) onStage(view.stage);
     await new Promise((resolve) => setTimeout(resolve, interval));
   }
   throw new UserError(ERROR_MESSAGES.OCR_TIMEOUT);

@@ -11,7 +11,7 @@ Upload a public government notice (PDF or photo) and get it in plain English, wi
 1. Checks the file and reads its text inside Lambda: tesseract.js for photos, pdfjs for PDFs with a text layer.
 2. Stops if the notice is not English.
 3. Masks personal data with a Bedrock Guardrail before any model call.
-4. Asks Amazon Nova 2 Lite on Bedrock for a structured plain-language summary.
+4. Asks Amazon Nova 2 Lite on Bedrock for a structured plain-language summary. The same call says whether the document is a government or agency notice; if not, the app stops. The screen shows which step is running.
 5. Checks in code that every date, amount and deadline is in the summary, and measures the Flesch-Kincaid reading grade. It retries once for each problem.
 
 ## Architecture
@@ -65,7 +65,7 @@ Optional: `BEDROCK_MODEL_ID` changes the model, for example to a Claude profile 
 
 ## Cost per notice
 
-Bedrock cost was $0.00068 per notice, measured over 24 notices at list prices (see [eval/results.md](eval/results.md)). Lambda and other services are not included. Each backend's WAF web ACL adds about $6 a month.
+Bedrock cost was $0.00074 per document, measured over 24 notices and 8 non-notices at list prices (see [eval/results.md](eval/results.md)). Lambda and other services are not included. Each backend's WAF web ACL adds about $6 a month.
 
 ## Security and privacy
 

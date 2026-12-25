@@ -99,6 +99,21 @@ for (const c of cases) {
   }
 }
 
+// Documents that are not agency notices; each should be rejected. Only a real model can judge this.
+const others = z.array(z.object({ id: z.string(), text: z.string() })).parse(JSON.parse(readFileSync('eval/non-notices.json', 'utf8')));
+let rejected = 0;
+const accepted: string[] = [];
+if (real)
+  for (const other of others) {
+    try {
+      await runPipeline(other.text, services);
+      accepted.push(other.id);
+    } catch (error) {
+      if ((error as Error).name === 'NotANotice') rejected++;
+      else errors.push(`${other.id}: ${(error as Error).name}`);
+    }
+  }
+
 const pct = (n: number, d: number) => (d ? `${((100 * n) / d).toFixed(1)}% (${n}/${d})` : 'n/a');
 const avg = (n: number, d: number) => (d ? (n / d).toFixed(1) : 'n/a');
 const cost =
@@ -134,13 +149,19 @@ Deadline correct: ${pct(deadlineRight, cases.length)}
 | Missing-item retry ran / fixed | ${retry.missingRan} / ${retry.missingFixed} |
 | Reading-grade retry ran / fixed | ${retry.gradeRan} / ${retry.gradeFixed} |
 
+## Documents that are not notices${mockNote}
+
+${real ? `Rejected: ${pct(rejected, others.length)}. Wrongly summarized: ${accepted.join(', ') || 'none'}.` : 'Not tested in a mock run.'}
+
 ## Cost per notice
 
 ${real
   ? `Input tokens ${usage.inputTokens}, output tokens ${usage.outputTokens}, PII units ${usage.piiUnits}, filter units (estimated from length) ${usage.filterUnits}.
-Bedrock cost per notice: $${(cost / cases.length).toFixed(5)}. Lambda time for OCR is not included.
+Bedrock cost per document: $${(cost / (cases.length + others.length)).toFixed(5)}. Lambda time for OCR is not included.
 Prices used are list prices, not a bill.`
   : 'Not measured in a mock run.'}
+
+The model prompt names several of the non-notice types tested (recipe, résumé, receipt, advertisement, story, manual), so the rejection score is likely higher than on unseen documents.
 
 Two deadline patterns (number words, "the 1st of April") were added after this set exposed them, so the deadline score is not independent of the set.
 

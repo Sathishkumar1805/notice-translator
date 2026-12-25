@@ -18,17 +18,23 @@ Deadline correct: 100.0% (24/24)
 | Measure | Value |
 |---|---|
 | Average grade, original | 9.0 |
-| Average grade, summary | 4.1 |
+| Average grade, summary | 4.2 |
 | At grade 8 or below | 100.0% (24/24) |
 | No missing items | 100.0% (24/24) |
-| Missing-item retry ran / fixed | 0 / 0 |
-| Reading-grade retry ran / fixed | 1 / 1 |
+| Missing-item retry ran / fixed | 1 / 1 |
+| Reading-grade retry ran / fixed | 2 / 2 |
+
+## Documents that are not notices
+
+Rejected: 100.0% (8/8). Wrongly summarized: none.
 
 ## Cost per notice
 
-Input tokens 10086, output tokens 2463, PII units 24, filter units (estimated from length) 25.
-Bedrock cost per notice: $0.00068. Lambda time for OCR is not included.
+Input tokens 16455, output tokens 3581, PII units 32, filter units (estimated from length) 35.
+Bedrock cost per document: $0.00074. Lambda time for OCR is not included.
 Prices used are list prices, not a bill.
+
+The model prompt names several of the non-notice types tested (recipe, résumé, receipt, advertisement, story, manual), so the rejection score is likely higher than on unseen documents.
 
 Two deadline patterns (number words, "the 1st of April") were added after this set exposed them, so the deadline score is not independent of the set.
 

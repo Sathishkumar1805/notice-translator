@@ -1,0 +1,34 @@
+[
+ {
+  "id": "recipe",
+  "text": "Lemon Rice\n\nServes four. Rinse two cups of rice. Add four cups of water and a pinch of salt. Simmer for 18 minutes. Stir in the juice of one lemon and serve warm."
+ },
+ {
+  "id": "resume",
+  "text": "Alex Example\nSoftware tester\n\nExperience: Test lead at Blue Pine Studios, March 3, 2021 to June 1, 2025. Built automated test suites and trained new staff.\nEducation: Diploma in computing, 2018.\nSkills: testing, scripting, writing."
+ },
+ {
+  "id": "receipt",
+  "text": "CORNER BASKET MARKET\nReceipt date: January 8, 2027\nBread $3.50\nMilk $2.25\nApples $4.10\nTotal $9.85\nThank you for shopping with us."
+ },
+ {
+  "id": "advert",
+  "text": "Spring sale at Bright Home Furniture! Save $150 on any sofa until April 30, 2027. Visit our showroom this weekend. Free delivery on orders over $500."
+ },
+ {
+  "id": "story",
+  "text": "The lighthouse keeper climbed the stairs at dusk. For thirty years she had lit the lamp, and tonight the fog came early. Far below, a small boat turned toward home."
+ },
+ {
+  "id": "manual",
+  "text": "Kettle instructions. Fill the kettle below the maximum line. Place it on the base and press the switch. Do not open the lid while the water is boiling. Descale once a month."
+ },
+ {
+  "id": "invoice",
+  "text": "Invoice from Green Leaf Lawn Care (a private business). Mowing on May 2, 2027: $45.00. Hedge trimming: $30.00. Please pay $75.00 by May 20, 2027."
+ },
+ {
+  "id": "minutes",
+  "text": "Book club minutes, February 10, 2027. Seven members attended. We agreed to read a mystery next month. Snacks were a great success."
+ }
+]

@@ -2,6 +2,7 @@ import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import type { ErrorCode } from '../../shared/errors';
 import type { Placeholders } from '../../shared/mask';
+import type { Stage } from '../../shared/schema';
 import type { Evaluated, RetryState } from '../../shared/summarize';
 
 export const db = DynamoDBDocumentClient.from(new DynamoDBClient({}), { marshallOptions: { removeUndefinedValues: true } });
@@ -24,6 +25,7 @@ export interface Job {
   best?: Evaluated;
   retry?: RetryState;
   errorCode?: ErrorCode;
+  stage?: Stage;
 }
 
 export interface State {

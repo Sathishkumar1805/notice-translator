@@ -36,8 +36,12 @@ export const resultSchema = z.object({
 });
 export type Result = z.infer<typeof resultSchema>;
 
+export const STAGES = ['READING', 'MASKING', 'WRITING'] as const;
+export type Stage = (typeof STAGES)[number];
+
 export const jobViewSchema = z.object({
   status: z.enum(['CREATED', 'PROCESSING', 'SUCCEEDED', 'FAILED']),
+  stage: z.enum(STAGES).optional(),
   errorCode: z.string().optional(),
   message: z.string().optional(),
   mock: z.boolean().optional(),

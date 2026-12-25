@@ -5,6 +5,7 @@ import { textFromImage, textFromPdf } from './extract-text';
 const s3 = new S3Client({});
 
 export const handler = logged<State, State>('ocr', (e) => e.jobId, async ({ jobId, kind }) => {
+  await updateJob(jobId, { stage: 'READING' });
   const object = await s3.send(new GetObjectCommand({ Bucket: env('BUCKET_NAME'), Key: uploadKey(jobId) }));
   const bytes = await object.Body!.transformToByteArray();
   let text: string;

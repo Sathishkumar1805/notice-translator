@@ -44,3 +44,4 @@
 - 2026-12-24: GitHub-connected Amplify builds failed ("Unable to assume specified IAM Role"); cause not found. Owner chose to deploy from the local machine.
 - 2026-12-24: Live at https://main.d28dvy04oyahy8.amplifyapp.com. Water bill sample passed in a real browser with no console errors. Both samples ran on the production backend (12.9 s photo, 5.1 s PDF); the benefits notice still omits May 1, 2027 and the check flags it.
 - 2026-12-24: Sandbox backend deleted to save credits. Only the production backend remains.
+- 2026-12-25: Added the agency-notice check and progress steps; deployed. Live test: water bill sample summarized (10.8 s), a fictional recipe rejected (5.4 s). Evaluation: 24 of 24 notices complete, 8 of 8 non-notices rejected.

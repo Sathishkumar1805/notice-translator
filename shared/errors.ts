@@ -5,6 +5,7 @@ export const ERROR_MESSAGES = {
   OCR_TIMEOUT: 'Reading the file took too long. Please try again.',
   NO_TEXT: 'No text was found. For a scanned PDF, upload a photo (JPEG or PNG) of the page instead.',
   NOT_ENGLISH: 'This demo supports English notices only.',
+  NOT_NOTICE: 'This does not look like a government or agency notice, so we did not summarize it.',
   TOO_LONG: 'This notice is too long for the demo.',
   MASKING_FAILED: 'We could not protect the personal details, so we stopped. Please try again.',
   MODEL_BLOCKED: 'This notice could not be processed safely.',

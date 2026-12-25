@@ -64,7 +64,7 @@ async function startJob(job: Job) {
 
 function view(job: Job): JobView {
   if (job.status === 'FAILED') return { status: 'FAILED', errorCode: job.errorCode, message: messageFor(job.errorCode) };
-  if (job.status !== 'SUCCEEDED' || !job.best) return { status: job.status === 'CREATED' ? 'CREATED' : 'PROCESSING' };
+  if (job.status !== 'SUCCEEDED' || !job.best) return { status: job.status === 'CREATED' ? 'CREATED' : 'PROCESSING', stage: job.stage };
   return { status: 'SUCCEEDED', result: { ...job.best, originalText: job.originalText ?? '' } };
 }
 

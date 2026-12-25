@@ -52,7 +52,14 @@ describe('App states', () => {
   it('announces loading', async () => {
     serve('pending');
     await upload();
-    expect(await screen.findByText(/Reading and rewriting/)).toHaveAttribute('aria-live', 'polite');
+    expect(await screen.findByText(/Step 2 of 4: Reading the file/)).toHaveAttribute('aria-live', 'polite');
+  });
+  it('shows which step is running', async () => {
+    serve({ status: 'PROCESSING', stage: 'MASKING' });
+    await upload();
+    expect(await screen.findByText(/Step 3 of 4/)).toBeInTheDocument();
+    expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Hiding personal details');
+    expect(screen.getByRole('progressbar')).toBeInTheDocument();
   });
   it('shows the error from the server', async () => {
     serve({ status: 'FAILED', message: 'This demo supports English notices only.' });

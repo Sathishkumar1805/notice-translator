@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ERROR_MESSAGES } from '../shared/errors';
-import type { Result } from '../shared/schema';
+import { STAGES, type Result } from '../shared/schema';
 import { checkFile, submitNotice, UserError, waitForResult } from './api';
 
 export type NoticeState =
   | { phase: 'idle' }
-  | { phase: 'loading'; message: string }
+  | { phase: 'loading'; step: number }
   | { phase: 'error'; message: string }
   | { phase: 'done'; result: Result; mock: boolean };
 
@@ -19,13 +19,15 @@ export function useNotice() {
     const controller = (current.current = new AbortController());
     const set = (next: NoticeState) => !controller.signal.aborted && setState(next);
     try {
-      set({ phase: 'loading', message: 'Uploading your notice…' });
+      set({ phase: 'loading', step: 0 });
       const file = await getFile();
       const problem = checkFile(file);
       if (problem) return set({ phase: 'error', message: problem });
       const jobId = await submitNotice(file);
-      set({ phase: 'loading', message: 'Reading and rewriting your notice. This can take a minute.' });
-      const view = await waitForResult(jobId, controller.signal);
+      set({ phase: 'loading', step: 1 });
+      const view = await waitForResult(jobId, controller.signal, (stage) =>
+        set({ phase: 'loading', step: STAGES.indexOf(stage) + 1 }),
+      );
       if (view.result) set({ phase: 'done', result: view.result, mock: view.mock ?? false });
       else set({ phase: 'error', message: view.message ?? ERROR_MESSAGES.INTERNAL });
     } catch (error) {

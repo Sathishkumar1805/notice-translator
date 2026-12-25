@@ -29,11 +29,11 @@ I ran 24 short fictional notices through the real guardrails and model. The inpu
 | Measure | Result |
 |---|---|
 | Average reading grade, original | 9.0 |
-| Average reading grade, summary | 4.1 |
+| Average reading grade, summary | 4.2 |
 | Summaries at grade 8 or below | 24 of 24 |
 | Summaries with no missing items | 24 of 24 |
-| Reading-grade retry | ran once, fixed it |
-| Missing-item retry | never needed |
+| Reading-grade retry | ran twice, fixed both |
+| Missing-item retry | ran once, fixed it |
 | Dates extracted from the originals | 22 of 22 |
 | Amounts extracted from the originals | 23 of 24 |
 | Deadlines extracted correctly | 24 of 24 |
@@ -50,4 +50,6 @@ I would test model access on the first day, before writing a plan. I would also 
 
 ## What it costs to run
 
-The evaluation used 10,086 input tokens and 2,463 output tokens. At list prices, the Bedrock cost, including guardrail checks, was about **$0.0007 per notice**. This is calculated from usage, not taken from a bill, and it leaves out Lambda time and the other services. The larger cost is fixed: AWS WAF is about $6 a month, whether or not anyone visits.
+A later safeguard asks the model, in the same call, whether the document is a government or agency notice at all. In the same run it rejected all 8 test documents that were not, such as a recipe and a shop receipt, and accepted all 24 notices. The prompt names several of those document types, so expect a lower score on unseen ones.
+
+The run used 16,455 input tokens and 3,581 output tokens over 32 documents. At list prices, the Bedrock cost, including guardrail checks, was about **$0.0007 per document**. This is calculated from usage, not taken from a bill, and it leaves out Lambda time and the other services. The larger cost is fixed: AWS WAF is about $6 a month, whether or not anyone visits.
