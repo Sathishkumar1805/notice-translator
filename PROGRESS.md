@@ -45,3 +45,4 @@
 - 2026-12-24: Live at https://main.d28dvy04oyahy8.amplifyapp.com. Water bill sample passed in a real browser with no console errors. Both samples ran on the production backend (12.9 s photo, 5.1 s PDF); the benefits notice still omits May 1, 2027 and the check flags it.
 - 2026-12-24: Sandbox backend deleted to save credits. Only the production backend remains.
 - 2026-12-25: Added the agency-notice check and progress steps; deployed. Live test: water bill sample summarized (10.8 s), a fictional recipe rejected (5.4 s). Evaluation: 24 of 24 notices complete, 8 of 8 non-notices rejected.
+- 2026-12-25: Website moved to Amplify Gen 3 (hackathon page asks for the new AWS Amplify): https://notice-translator.amplify.app. Backend unchanged apart from the allowed address. Live test: sample summarized (12.1 s), recipe rejected (5.7 s). Lock file repaired.

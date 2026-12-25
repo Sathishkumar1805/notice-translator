@@ -1,10 +1,10 @@
 # Notice Translator
 
-Upload a public government notice (PDF or photo) and get it in plain English, with a check that every date and dollar amount survived the rewrite. Built for the AWS "Amplify Your Ideas" hackathon with Amplify Gen 2.
+Upload a public government notice (PDF or photo) and get it in plain English, with a check that every date and dollar amount survived the rewrite. Built for the AWS "Amplify Your Ideas" hackathon.
 
 > This is a plain-language summary, not legal or benefits advice. Check the original letter and the official agency website before acting.
 
-**Live demo:** https://main.d28dvy04oyahy8.amplifyapp.com (try a sample notice). The site and its production backend are deployed from a local machine, so a push to GitHub does not update them.
+**Live demo:** https://notice-translator.amplify.app (try a sample notice). The website is hosted with AWS Amplify Gen 3; the backend is Amplify Gen 2 with custom CDK. Both are deployed from a local machine, so a push to GitHub does not update them.
 
 ## What it does
 
@@ -18,7 +18,7 @@ Upload a public government notice (PDF or photo) and get it in plain English, wi
 
 ```mermaid
 flowchart LR
-  U[Browser] -->|static site| H[Amplify Hosting]
+  U[Browser] -->|static site| H[Amplify Gen 3]
   U -->|API| W[WAF] --> G[API Gateway] --> A[API Lambda]
   U -->|pre-signed POST| S[(S3, 1 day)]
   A --> D[(DynamoDB, 24 h TTL)]
@@ -51,15 +51,17 @@ Region: `us-east-2`. It works on the AWS Free plan. Every step here creates reso
    `aws bedrock-runtime converse --region us-east-2 --model-id us.amazon.nova-2-lite-v1:0 --messages '[{"role":"user","content":[{"text":"Say hi"}]}]'`
 2. Sandbox for development. It includes a WAF web ACL, billed while it exists:
    `AWS_REGION=us-east-2 npx ampx sandbox --once`, then `npm run dev`.
-3. Create an Amplify app with no repository, with a `main` branch and the headers in `customHttp.yml`.
-4. Deploy the production backend with your own credentials:
-   `CI=1 AWS_REGION=us-east-2 APP_ORIGIN=https://main.<app-id>.amplifyapp.com BUDGET_EMAIL=<email> npx ampx pipeline-deploy --branch main --app-id <app-id>`
-5. Run `npm run build`, zip the contents of `dist`, and upload it with `aws amplify create-deployment` and `start-deployment`.
-6. Confirm the alarm subscription email.
+3. Deploy the production backend with your own credentials. `APP_ORIGIN` is the website's address; the backend accepts requests from that address only.
+   `CI=1 AWS_REGION=us-east-2 APP_ORIGIN=https://<app-name>.amplify.app BUDGET_EMAIL=<email> npx ampx pipeline-deploy --branch main --app-id <backend-app-id>`
+   `<backend-app-id>` is an Amplify app with no repository and a `main` branch; it only names the backend.
+4. Create the website app (`amplify.jsonc` holds its build settings): `aws amplifygen3 create --name notice-translator`
+5. Tell the site where the backend is (the `apiUrl` in `amplify_outputs.json`): `aws amplifygen3 var set VITE_API_URL <apiUrl> -e production`
+6. Publish: `aws amplifygen3 deploy -e production`
+7. Confirm the alarm subscription email.
 
-Step 4 overwrites `amplify_outputs.json` with the production address. To point local development back at the sandbox, run `npx ampx sandbox --once` again.
+`ampx` writes `amplify_outputs.json`. Delete it afterwards, or local development will call the production backend and be refused.
 
-Connecting Amplify Hosting to the GitHub repository (`amplify.yml`) was tried first. On this AWS project every build failed with "Unable to assume specified IAM Role", and the cause was not found.
+Gen 3 cannot set response headers for a static site, so the Content Security Policy is added to the page at build time (`vite.config.ts`). That form cannot stop other sites from framing the page.
 
 Optional: `BEDROCK_MODEL_ID` changes the model, for example to a Claude profile if the account is given access.
 

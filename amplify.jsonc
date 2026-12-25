@@ -1,0 +1,5 @@
+{
+  // Amplify Gen 3 hosts the website only. The backend is deployed separately (see README).
+  "name": "notice-translator",
+  "deploy": { "install": "npm ci", "build": "npm run build", "output_directory": "dist" }
+}
