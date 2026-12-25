@@ -12,6 +12,7 @@ Upload a public government notice (PDF or photo) and get it in plain English, wi
 2. Stops if the notice is not English.
 3. Masks personal data with a Bedrock Guardrail before any model call.
 4. Asks Amazon Nova 2 Lite on Bedrock for a structured plain-language summary. The same call says whether the document is a government or agency notice; if not, the app stops. The screen shows which step is running.
+6. Shows its proof: a summary line with a date, amount or contact links to the matching sentence in the letter, any date or amount not found in the letter is flagged, and a dated deadline can be added to a calendar.
 5. Checks in code that every date, amount and deadline is in the summary, and measures the Flesch-Kincaid reading grade. It retries once for each problem.
 
 ## Architecture

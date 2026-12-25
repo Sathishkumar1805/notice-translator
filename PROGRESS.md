@@ -46,3 +46,4 @@
 - 2026-12-24: Sandbox backend deleted to save credits. Only the production backend remains.
 - 2026-12-25: Added the agency-notice check and progress steps; deployed. Live test: water bill sample summarized (10.8 s), a fictional recipe rejected (5.4 s). Evaluation: 24 of 24 notices complete, 8 of 8 non-notices rejected.
 - 2026-12-25: Website moved to Amplify Gen 3 (hackathon page asks for the new AWS Amplify): https://notice-translator.amplify.app. Backend unchanged apart from the allowed address. Live test: sample summarized (12.1 s), recipe rejected (5.7 s). Lock file repaired.
+- 2026-12-25: Added proof highlighting, a check for facts not in the letter, and a calendar reminder. Published and tested live with the benefit letter; the model kept May 1, 2027 in both runs.

@@ -1,13 +1,35 @@
-# Demo script (3 minutes)
+# Demo script (under 3 minutes)
+
+The story: an AI summary once dropped an important date, so the app proves every fact against the letter.
+
+## Before recording
+
+1. Open https://notice-translator.amplify.app and run **Benefit renewal (PDF)** once. The model's answer can differ between runs.
+2. Run it in a fresh tab for the recording, with the browser zoomed so the text is easy to read.
+3. Have the sample PDF open in another tab: https://notice-translator.amplify.app/samples/fictional-benefits-renewal.pdf
+
+## Script
 
 | Time | Shot | Say |
 |---|---|---|
-| 0:00 | A fictional water bill, close up, with the formal sentences highlighted | "Government letters carry deadlines and fees, often in language that is hard to read. Missing one can cost you service or money." |
-| 0:30 | App home page; choose "Water bill past due"; press **Try a sample notice** | "Here is a made-up notice. One click sends it through the same path as your own upload." |
-| 0:55 | Loading message, then the summary beside the original | "What it says, what you must do, the deadline, the amounts and who to call. The original stays right next to it." |
-| 1:25 | Scroll to **Dates and amounts check** | "We do not take the model's word for it. Code pulls every date and amount from the original and looks for each one in the summary. Anything missing is flagged in red, after one retry." |
-| 1:55 | **Reading grade level** panel | "Reading grade is calculated in code, before and after." (Read the numbers on screen.) |
-| 2:15 | README architecture diagram | "Amplify hosts the site and defines the backend. Step Functions reads the text, masks personal data, then calls Amazon Nova on Bedrock with a guardrail." |
-| 2:40 | Disclaimer and the Spanish sample's message | "It is a demo, English only, and not legal advice. Always check the original and the agency." |
+| 0:00 | The sample PDF, zoomed on the last sentence of the second paragraph | "This made-up letter says benefits will end on May 1st. It is one sentence, near the bottom of a formal paragraph." |
+| 0:15 | Stay on the letter | "While building this, I asked an AI to put it in plain English. The answer read well, and that date was gone." |
+| 0:30 | App home page; choose **Benefit renewal (PDF)**; press **Try a sample notice** | "So Notice Translator does not take the model's word for it." |
+| 0:45 | Progress bar and steps | "It reads the file, hides names and phone numbers before any model sees them, then writes and checks the summary." |
+| 1:00 | **What it says**; press **Show in letter** on the first line | "Plain English. And for every date and amount, one press shows the sentence it came from." |
+| 1:20 | Press **Show in letter** on another line; hold on the highlight | "Code finds that sentence, not the model." |
+| 1:35 | **Dates and amounts check** | "Code also checks both directions: nothing important left out, and nothing added that the letter does not say." |
+| 1:55 | **Add to your calendar** | "The deadline goes into your calendar, with a reminder three days before." |
+| 2:05 | **Reading grade level** | "Reading level, also measured in code." (Read the two numbers on screen.) |
+| 2:15 | README architecture diagram | "The site runs on the new AWS Amplify. Behind it, Step Functions reads the text, masks personal data with a Bedrock Guardrail, and calls Amazon Nova." |
+| 2:35 | Upload a picture of a recipe; show the rejection | "It also refuses what is not a notice." |
+| 2:48 | The disclaimer | "English-only demo, not legal advice. When a fact must reach someone, deliver it with code." |
 
-Record on the deployed app, not in mock mode.
+## If a red warning appears
+
+If the summary leaves out May 1, 2027, keep the take. Hold on the red box and say: "And here it is again. The model left the date out, and code copied the sentence from the letter." Do not fake a warning.
+
+## Notes
+
+- Use only fictional files.
+- A recipe picture is a screenshot of any short recipe you type yourself.

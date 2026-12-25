@@ -66,6 +66,21 @@ describe('App states', () => {
     await upload();
     expect(await screen.findByText('No readable notice was found. This demo supports English notices only.')).toBeInTheDocument();
   });
+  it('highlights the proof, flags an added fact and offers a calendar entry', async () => {
+    const originalText = 'Hello. You must pay $10 by March 5, 2027. Goodbye.';
+    serve({ status: 'SUCCEEDED', result: {
+      ...result, originalText, missing: [],
+      summary: { ...result.summary, what_it_says: 'You owe $99.' },
+      found: [{ kind: 'deadline', value: '2027-03-05', raw: 'March 5, 2027' }],
+    } });
+    await upload();
+    const show = await screen.findByRole('button', { name: 'Show in letter: March 5, 2027' });
+    await userEvent.click(show);
+    expect(show).toHaveAttribute('aria-pressed', 'true');
+    expect(document.querySelector('mark')).toHaveTextContent('You must pay $10 by March 5, 2027.');
+    expect(screen.getByText(/which we could not find/)).toHaveTextContent('$99');
+    expect(screen.getByRole('button', { name: 'Add March 5, 2027 to your calendar' })).toBeInTheDocument();
+  });
   it('shows the result, warning, scores, original text and disclaimer', async () => {
     serve({ status: 'SUCCEEDED', result });
     await upload();

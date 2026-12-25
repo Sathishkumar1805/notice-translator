@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { deadlineCalendar } from '../../shared/calendar';
+import { findInvented, locate, type Range } from '../../shared/evidence';
 import type { Item, Result } from '../../shared/schema';
 import { missedSentences, TARGET_GRADE } from '../../shared/summarize';
 import styles from './ResultView.module.css';
@@ -10,12 +12,62 @@ export const AGENCY_LINK = 'https://www.usa.gov/agency-index';
 
 const KIND = { date: 'Date', amount: 'Amount', deadline: 'Deadline' } as const;
 
+/** The letter, with the chosen sentences marked. */
+function Letter({ text, ranges }: { text: string; ranges: Range[] }) {
+  const first = useRef<HTMLElement>(null);
+  useEffect(() => first.current?.scrollIntoView?.({ block: 'center' }), [ranges]);
+  let at = 0;
+  return (
+    <pre className={styles.original} tabIndex={0}>
+      {ranges.flatMap(([start, end], i) => {
+        const before = text.slice(at, start);
+        at = end;
+        return [before, <mark key={start} ref={i === 0 ? first : undefined}>{text.slice(start, end)}</mark>];
+      })}
+      {text.slice(at)}
+    </pre>
+  );
+}
+
+function download(date: string) {
+  const file = deadlineCalendar(date, DISCLAIMER, `${crypto.randomUUID()}@notice-translator`);
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([file], { type: 'text/calendar' }));
+  link.download = `deadline-${date}.ics`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
 export function ResultView({ result, mock }: { result: Result; mock: boolean }) {
   const { summary, found, missing, grades, originalText } = result;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), [result]);
   // Copied from the letter by code, so it does not depend on the model.
   const quotes = missedSentences(originalText, missing);
+  const invented = findInvented(originalText, summary);
+  const [shown, setShown] = useState<{ line: string; ranges: Range[]; of: Result }>();
+  const current = shown?.of === result ? shown : undefined;
+  const dated = found.filter((i) => i.kind === 'deadline' && /^\d{4}-/.test(i.value));
+  /** A summary line, with a button when the letter has a sentence to show for it. */
+  const proven = (line: string) => {
+    const ranges = locate(originalText, line);
+    return (
+      <>
+        {line}
+        {ranges.length > 0 && (
+          <button
+            type="button"
+            className={styles.proof}
+            aria-label={`Show in letter: ${line}`}
+            aria-pressed={current?.line === line}
+            onClick={() => setShown(current?.line === line ? undefined : { line, ranges, of: result })}
+          >
+            Show in letter
+          </button>
+        )}
+      </>
+    );
+  };
   const isMissing = (item: Item) => missing.some((m) => m.kind === item.kind && m.value === item.value);
 
   return (
@@ -52,40 +104,54 @@ export function ResultView({ result, mock }: { result: Result; mock: boolean }) 
           )}
         </div>
       )}
+      {invented.length > 0 && (
+        <div className={styles.warning}>
+          <p>
+            <strong>Check this:</strong> the summary mentions {invented.map((i) => i.raw).join('; ')}, which we could not find
+            in your letter. Trust the letter.
+          </p>
+        </div>
+      )}
+      <p role="status" className={styles.hidden}>
+        {current ? 'The matching sentence is highlighted in the original text.' : ''}
+      </p>
       <div className={styles.columns}>
         <article className={styles.card} aria-label="Plain-language summary">
           <h3>What it says</h3>
-          <p>{summary.what_it_says}</p>
+          <p>{proven(summary.what_it_says)}</p>
           <h3>What you must do</h3>
           {summary.what_you_must_do.length ? (
             <ul>
               {summary.what_you_must_do.map((step) => (
-                <li key={step}>{step}</li>
+                <li key={step}>{proven(step)}</li>
               ))}
             </ul>
           ) : (
             <p>No action is listed.</p>
           )}
           <h3>Deadline</h3>
-          <p>{summary.deadline ?? 'None listed.'}</p>
+          <p>{summary.deadline ? proven(summary.deadline) : 'None listed.'}</p>
+          {dated.map((d) => (
+            <button key={d.value} type="button" className={styles.calendar} onClick={() => download(d.value)}>
+              Add {d.raw} to your calendar
+            </button>
+          ))}
           <h3>Amounts</h3>
           {summary.amounts.length ? (
             <ul>
               {summary.amounts.map((a) => (
-                <li key={a}>{a}</li>
+                <li key={a}>{proven(a)}</li>
               ))}
             </ul>
           ) : (
             <p>None listed.</p>
           )}
           <h3>Agency contact</h3>
-          <p>{summary.agency_contact ?? 'None listed.'}</p>
+          <p>{summary.agency_contact ? proven(summary.agency_contact) : 'None listed.'}</p>
         </article>
         <article className={styles.card} aria-label="Original text">
           <h3>Original text</h3>
-          <pre className={styles.original} tabIndex={0}>
-            {originalText}
-          </pre>
+          <Letter text={originalText} ranges={current?.ranges ?? []} />
         </article>
       </div>
 
@@ -104,6 +170,11 @@ export function ResultView({ result, mock }: { result: Result; mock: boolean }) 
               ))}
             </ul>
           )}
+          <p>
+            {invented.length === 0
+              ? 'No date or amount was found in the summary that is not in your letter.'
+              : `Not found in your letter: ${invented.map((i) => i.raw).join('; ')}.`}
+          </p>
         </section>
         <section className={styles.card} aria-labelledby="reading">
           <h3 id="reading">Reading grade level</h3>
