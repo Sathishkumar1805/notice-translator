@@ -19,6 +19,7 @@ export interface Job {
   contentType: string;
   expiresAt: number;
   originalText?: string;
+  unsure?: string[];
   maskedText?: string;
   placeholders?: Placeholders;
   latest?: Evaluated;

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { deadlineCalendar } from '../../shared/calendar';
 import { findInvented, locate, type Range } from '../../shared/evidence';
+import { extractItems } from '../../shared/extract';
 import type { Item, Result } from '../../shared/schema';
 import { missedSentences, TARGET_GRADE } from '../../shared/summarize';
 import styles from './ResultView.module.css';
@@ -39,12 +40,14 @@ function download(date: string) {
 }
 
 export function ResultView({ result, mock }: { result: Result; mock: boolean }) {
-  const { summary, found, missing, grades, originalText } = result;
+  const { summary, found, missing, grades, originalText, unsure = [] } = result;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), [result]);
   // Copied from the letter by code, so it does not depend on the model.
   const quotes = missedSentences(originalText, missing);
-  const invented = findInvented(originalText, summary);
+  // A figure the photo reader doubted is covered by the "Hard to read" box, not called invented.
+  const doubted = new Set(extractItems(unsure.join('. ')).map((i) => i.value));
+  const invented = findInvented(originalText, summary).filter((i) => !doubted.has(i.value));
   const [shown, setShown] = useState<{ line: string; ranges: Range[]; of: Result }>();
   const current = shown?.of === result ? shown : undefined;
   const dated = found.filter((i) => i.kind === 'deadline' && /^\d{4}-/.test(i.value));
@@ -82,6 +85,14 @@ export function ResultView({ result, mock }: { result: Result; mock: boolean }) 
           Find the official agency website (opens in a new tab)
         </a>
       </p>
+      {unsure.length > 0 && (
+        <div className={styles.warning}>
+          <p>
+            <strong>Hard to read:</strong> we are not sure about {unsure.join('; ')}. Compare every date and amount with your
+            paper letter, or take a clearer photo.
+          </p>
+        </div>
+      )}
       {missing.length > 0 && (
         <div className={styles.warning}>
           <p>
@@ -170,11 +181,11 @@ export function ResultView({ result, mock }: { result: Result; mock: boolean }) 
               ))}
             </ul>
           )}
-          <p>
-            {invented.length === 0
-              ? 'No date or amount was found in the summary that is not in your letter.'
-              : `Not found in your letter: ${invented.map((i) => i.raw).join('; ')}.`}
-          </p>
+          {invented.length > 0 ? (
+            <p>Not found in your letter: {invented.map((i) => i.raw).join('; ')}.</p>
+          ) : (
+            unsure.length === 0 && <p>No date or amount was found in the summary that is not in your letter.</p>
+          )}
         </section>
         <section className={styles.card} aria-labelledby="reading">
           <h3 id="reading">Reading grade level</h3>

@@ -79,7 +79,7 @@ Logs hold job IDs, timings, counts and error names only. Uploads are deleted aft
 - Demo only. English notices only.
 - Up to 10 pages and 10 MB; JPEG, PNG or PDF.
 - Scanned PDFs with no text layer are not supported. Upload a photo of the page instead.
-- Photo reading uses free OCR: blurry, tilted or shadowed photos may be misread. It has only been tested on clean images.
+- Photo reading uses free OCR: blurry or badly lit photos may be misread. It was tuned on 12 simulated photos, not real ones. A figure misread the same way twice gets no warning.
 - The check compares against the text that OCR read. If OCR misreads a figure, the check cannot know.
 - Amounts written in words ("fifty dollars") are not detected.
 - Masking relies on the guardrail and may miss some personal data.

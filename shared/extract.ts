@@ -51,9 +51,9 @@ export function findAmounts(text: string): Found[] {
 }
 
 const WITHIN =
-  /\b(?:within|in|no later than|you have|have)\s+(?:[a-z-]+\s+\()?(\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten)\)?\s+(?:calendar\s+|business\s+|working\s+)?(day|week|month)s?\b/gi;
+  /\b(?:within|in|no\s+later\s+than|you\s+have|have)\s+(?:[a-z-]+\s+\()?(\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten)\)?\s+(?:calendar\s+|business\s+|working\s+)?(day|week|month)s?\b/gi;
 const WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-const BY = /\b(?:by|before|no later than|not later than|due(?: date)?(?: is| on)?:?|deadline(?: is)?:?|until)\s+(?:on\s+)?(?:the\s+)?$/i;
+const BY = /\b(?:by|before|no\s+later\s+than|not\s+later\s+than|due(?:\s+date)?(?:\s+is|\s+on)?:?|deadline(?:\s+is)?:?|until)\s+(?:on\s+)?(?:the\s+)?$/i;
 
 export function findDeadlines(text: string): Found[] {
   const relative = [...text.matchAll(WITHIN)].map((m) => ({

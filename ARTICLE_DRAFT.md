@@ -77,7 +77,7 @@ I used the Amplify skill from the Agent Toolkit for AWS while building. It helpe
 
 I would test model access and do a first deployment on day one. My Git-connected builds failed with a role error I never solved, and I ended up deploying from my laptop.
 
-I would also start with real phone photos of printed letters. The free text reading has been tried only on clean images, and the check cannot catch a figure that was read wrongly. Scanned PDFs without a text layer are not supported.
+I would also start with real phone photos of printed letters. Then I made 12 computer-generated "phone photos" with shadows, dim light and sideways pages. In dim light the text reader turned $316.00 into $31.00, and nothing warned me. The app now reads each photo two ways and says so when they disagree on a figure. After the fixes it read 48 of 48 figures, but I tuned it on those same images, and real photos will be harder. A figure read wrongly both times would still pass. Scanned PDFs without a text layer are not supported.
 
 ## What it costs to run
 

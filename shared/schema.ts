@@ -33,6 +33,8 @@ export const resultSchema = z.object({
   missing: z.array(itemSchema),
   grades: z.object({ original: z.number(), rewrite: z.number() }),
   originalText: z.string(),
+  /** Figures a photo was hard to read at. */
+  unsure: z.array(z.string()).optional(),
 });
 export type Result = z.infer<typeof resultSchema>;
 
