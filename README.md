@@ -4,7 +4,7 @@ Upload a public government notice (PDF or photo) and get it in plain English, wi
 
 > This is a plain-language summary, not legal or benefits advice. Check the original letter and the official agency website before acting.
 
-**Status:** built and tested locally. The backend runs in a development sandbox. The live site is not deployed yet.
+**Live demo:** https://main.d28dvy04oyahy8.amplifyapp.com (try a sample notice). The site and its production backend are deployed from a local machine, so a push to GitHub does not update them.
 
 ## What it does
 
@@ -51,16 +51,21 @@ Region: `us-east-2`. It works on the AWS Free plan. Every step here creates reso
    `aws bedrock-runtime converse --region us-east-2 --model-id us.amazon.nova-2-lite-v1:0 --messages '[{"role":"user","content":[{"text":"Say hi"}]}]'`
 2. Sandbox for development. It includes a WAF web ACL, billed while it exists:
    `AWS_REGION=us-east-2 npx ampx sandbox --once`, then `npm run dev`.
-3. Push to GitHub after `gitleaks dir .` and `gitleaks git .` pass.
-4. In the Amplify console (us-east-2), connect the repository and branch, with a service role that has `AmplifyBackendDeployFullAccess`.
-5. Set the branch environment variables `APP_ORIGIN` (the app's `https://<branch>.<app-id>.amplifyapp.com` address) and `BUDGET_EMAIL`. Then redeploy.
+3. Create an Amplify app with no repository, with a `main` branch and the headers in `customHttp.yml`.
+4. Deploy the production backend with your own credentials:
+   `CI=1 AWS_REGION=us-east-2 APP_ORIGIN=https://main.<app-id>.amplifyapp.com BUDGET_EMAIL=<email> npx ampx pipeline-deploy --branch main --app-id <app-id>`
+5. Run `npm run build`, zip the contents of `dist`, and upload it with `aws amplify create-deployment` and `start-deployment`.
 6. Confirm the alarm subscription email.
+
+Step 4 overwrites `amplify_outputs.json` with the production address. To point local development back at the sandbox, run `npx ampx sandbox --once` again.
+
+Connecting Amplify Hosting to the GitHub repository (`amplify.yml`) was tried first. On this AWS project every build failed with "Unable to assume specified IAM Role", and the cause was not found.
 
 Optional: `BEDROCK_MODEL_ID` changes the model, for example to a Claude profile if the account is given access.
 
 ## Cost per notice
 
-About $0.006 for a one-page notice, plus about $6 a month for WAF. This is an estimate; it has not been measured yet.
+Bedrock cost was $0.00068 per notice, measured over 24 notices at list prices (see [eval/results.md](eval/results.md)). Lambda and other services are not included. Each backend's WAF web ACL adds about $6 a month.
 
 ## Security and privacy
 
