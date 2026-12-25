@@ -140,7 +140,7 @@ describe('fail and api', () => {
   it('returns the failure message and the app origin', async () => {
     Object.assign(job, { status: 'FAILED', errorCode: 'NOT_ENGLISH' });
     const out = await get();
-    expect(JSON.parse(out.body).message).toBe('This demo supports English notices only.');
+    expect(JSON.parse(out.body).message).toBe('No readable notice was found. This demo supports English notices only.');
     expect(out.headers?.['Access-Control-Allow-Origin']).toBe('https://app.example');
   });
   it('rejects a file that is too large', async () => {

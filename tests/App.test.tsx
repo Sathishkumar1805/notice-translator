@@ -62,9 +62,9 @@ describe('App states', () => {
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
   });
   it('shows the error from the server', async () => {
-    serve({ status: 'FAILED', message: 'This demo supports English notices only.' });
+    serve({ status: 'FAILED', message: 'No readable notice was found. This demo supports English notices only.' });
     await upload();
-    expect(await screen.findByText('This demo supports English notices only.')).toBeInTheDocument();
+    expect(await screen.findByText('No readable notice was found. This demo supports English notices only.')).toBeInTheDocument();
   });
   it('shows the result, warning, scores, original text and disclaimer', async () => {
     serve({ status: 'SUCCEEDED', result });
