@@ -1,7 +1,7 @@
 :root { --text: #1a1a1a; --bg: #fff; --accent: #0b4f9c; --danger: #a30000; --border: #6b7280; }
 * { box-sizing: border-box; }
 body { margin: 0; color: var(--text); background: var(--bg); font: 1rem/1.55 system-ui, sans-serif; }
-main { max-width: 68rem; margin: 0 auto; padding: 1rem; }
+main { max-width: 68rem; margin: 0 auto; padding: 1rem; overflow-wrap: anywhere; }
 a { color: var(--accent); }
 button { padding: 0.65rem 1rem; font: inherit; font-weight: 600; color: #fff; background: var(--accent); border: 0; border-radius: 6px; cursor: pointer; }
 button:disabled { background: #595959; cursor: not-allowed; }
