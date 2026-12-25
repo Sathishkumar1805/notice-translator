@@ -61,7 +61,7 @@ export function UploadForm({ busy, onFile }: Props) {
           Explain this notice
         </button>
         {file && (
-          <button type="button" onClick={clear} disabled={busy}>
+          <button type="button" className={styles.secondary} onClick={clear} disabled={busy}>
             Clear selection
           </button>
         )}

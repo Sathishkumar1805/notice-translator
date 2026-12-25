@@ -3,3 +3,5 @@
 .panel h2 { margin: 0; font-size: 1.15rem; }
 .panel input, .panel select { max-width: 100%; font: inherit; }
 .panel button { margin-top: auto; }
+.panel button.secondary { color: var(--accent); background: transparent; border: 2px solid var(--accent); }
+.panel button.secondary:disabled { color: #595959; border-color: #595959; }
