@@ -1,0 +1,21 @@
+import { BedrockRuntimeClient } from '@aws-sdk/client-bedrock-runtime';
+import { converse } from '../../shared/bedrock';
+import { evaluate, missedSentences, parseSummary, restoreSummary, retryInstructions } from '../../shared/summarize';
+import { env, log, logged, requireJob, updateJob, type State } from './common';
+
+const bedrock = new BedrockRuntimeClient({});
+
+export const handler = logged<State, State>('summarize', (e) => e.jobId, async ({ jobId }) => {
+  const job = await requireJob(jobId);
+  const previous = job.latest && { missing: job.latest.missing, grade: job.latest.grades.rewrite };
+  const guardrail = { id: env('GUARDRAIL_ID'), version: env('GUARDRAIL_VERSION') };
+  const masked = job.maskedText ?? '';
+  const missed = missedSentences(masked, previous?.missing ?? []);
+  const out = await converse(bedrock, env('MODEL_ID'), guardrail, masked, retryInstructions(previous), missed);
+  log({ fn: 'summarize', jobId, stop: out.stopReason, inputTokens: out.inputTokens, outputTokens: out.outputTokens });
+  if (out.blocked) return { jobId, errorCode: 'MODEL_BLOCKED' };
+
+  const summary = restoreSummary(parseSummary(out.raw), job.placeholders ?? {});
+  await updateJob(jobId, { latest: evaluate(job.originalText ?? '', summary) });
+  return { jobId };
+});

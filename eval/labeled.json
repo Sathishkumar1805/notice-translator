@@ -1,0 +1,253 @@
+[
+  {
+    "id": "n01",
+    "text": "NORTHFIELD WATER UTILITY (FICTIONAL)\nYour account is past due in the amount of $92.10. Remit payment no later than March 12, 2027 to avoid discontinuation of service.",
+    "expected_dates": [
+      "2027-03-12"
+    ],
+    "expected_amounts": [
+      "92.10"
+    ],
+    "expected_deadline": "2027-03-12"
+  },
+  {
+    "id": "n02",
+    "text": "HARBOR COUNTY TREASURER (FICTIONAL)\nThe second installment of $1,430.75 is due by 05/15/2027. A penalty of $71.54 applies to late remittances.",
+    "expected_dates": [
+      "2027-05-15"
+    ],
+    "expected_amounts": [
+      "1430.75",
+      "71.54"
+    ],
+    "expected_deadline": "2027-05-15"
+  },
+  {
+    "id": "n03",
+    "text": "ELM CITY CODE ENFORCEMENT (FICTIONAL)\nYou are directed to remediate the noted violation within 30 days of this notice. Failure to comply may result in a civil penalty of $250.00 per day.",
+    "expected_dates": [],
+    "expected_amounts": [
+      "250.00"
+    ],
+    "expected_deadline": "within:30:day"
+  },
+  {
+    "id": "n04",
+    "text": "SUMMIT DISTRICT COURT (FICTIONAL)\nAppear for jury service on 2027-07-19. Return the enclosed questionnaire within 10 days of receipt.",
+    "expected_dates": [
+      "2027-07-19"
+    ],
+    "expected_amounts": [],
+    "expected_deadline": "within:10:day"
+  },
+  {
+    "id": "n05",
+    "text": "CEDAR FAMILY SERVICES (FICTIONAL)\nDated April 1, 2027. Your benefit of $212 per month will terminate unless recertification is completed before April 30, 2027.",
+    "expected_dates": [
+      "2027-04-01",
+      "2027-04-30"
+    ],
+    "expected_amounts": [
+      "212.00"
+    ],
+    "expected_deadline": "2027-04-30"
+  },
+  {
+    "id": "n06",
+    "text": "RIVERTON PARKING BUREAU (FICTIONAL)\nCitation dated 6 June 2027. The civil penalty of $40.00 must be received within 14 days, after which it increases to $80.00.",
+    "expected_dates": [
+      "2027-06-06"
+    ],
+    "expected_amounts": [
+      "40.00",
+      "80.00"
+    ],
+    "expected_deadline": "within:14:day"
+  },
+  {
+    "id": "n07",
+    "text": "OAKVALE ASSESSOR (FICTIONAL)\nThe assessed value of the property is $305,500. Appeals must be submitted within thirty (30) days.",
+    "expected_dates": [],
+    "expected_amounts": [
+      "305500.00"
+    ],
+    "expected_deadline": "within:30:day"
+  },
+  {
+    "id": "n08",
+    "text": "PRAIRIE HEALTH DEPARTMENT (FICTIONAL)\nYour establishment permit expires on Aug. 31, 2027. The renewal fee is $125.00.",
+    "expected_dates": [
+      "2027-08-31"
+    ],
+    "expected_amounts": [
+      "125.00"
+    ],
+    "expected_deadline": null
+  },
+  {
+    "id": "n09",
+    "text": "GRANITE SCHOOL DISTRICT (FICTIONAL)\nEnrollment verification is required. Submit two proofs of residency by August 2, 2027.",
+    "expected_dates": [
+      "2027-08-02"
+    ],
+    "expected_amounts": [],
+    "expected_deadline": "2027-08-02"
+  },
+  {
+    "id": "n10",
+    "text": "BAYSIDE TRANSIT OFFICE (FICTIONAL)\nFare rates change on January 1st, 2028. The monthly pass will cost $64.50.",
+    "expected_dates": [
+      "2028-01-01"
+    ],
+    "expected_amounts": [
+      "64.50"
+    ],
+    "expected_deadline": null
+  },
+  {
+    "id": "n11",
+    "text": "MILLBROOK ELECTIONS OFFICE (FICTIONAL)\nTo vote in the November 2, 2027 election, your registration must be received no later than October 4, 2027.",
+    "expected_dates": [
+      "2027-10-04",
+      "2027-11-02"
+    ],
+    "expected_amounts": [],
+    "expected_deadline": "2027-10-04"
+  },
+  {
+    "id": "n12",
+    "text": "STONEGATE HOUSING AUTHORITY (FICTIONAL)\nYour monthly rent share changes from $410.00 to $438.00 effective 09/01/2027. You may request a hearing within 15 business days.",
+    "expected_dates": [
+      "2027-09-01"
+    ],
+    "expected_amounts": [
+      "410.00",
+      "438.00"
+    ],
+    "expected_deadline": "within:15:day"
+  },
+  {
+    "id": "n13",
+    "text": "FOXGLOVE ANIMAL SERVICES (FICTIONAL)\nThe license for your pet has lapsed. Pay the fee of 18 dollars plus a late charge of $5 before July 15, 2027.",
+    "expected_dates": [
+      "2027-07-15"
+    ],
+    "expected_amounts": [
+      "18.00",
+      "5.00"
+    ],
+    "expected_deadline": "2027-07-15"
+  },
+  {
+    "id": "n14",
+    "text": "COPPER VALLEY REVENUE OFFICE (FICTIONAL)\nA balance of $2,004.00 remains unpaid. Interest accrues monthly. Deadline: 12/10/27.",
+    "expected_dates": [
+      "2027-12-10"
+    ],
+    "expected_amounts": [
+      "2004.00"
+    ],
+    "expected_deadline": "2027-12-10"
+  },
+  {
+    "id": "n15",
+    "text": "WILLOW PUBLIC WORKS (FICTIONAL)\nStreet resurfacing is scheduled for May 3, 2027. Remove vehicles from the roadway. Towing charges of $180 may apply.",
+    "expected_dates": [
+      "2027-05-03"
+    ],
+    "expected_amounts": [
+      "180.00"
+    ],
+    "expected_deadline": null
+  },
+  {
+    "id": "n16",
+    "text": "ASHFORD LIBRARY SYSTEM (FICTIONAL)\nTwo items are overdue. Fines total $7.80. Return the items within 2 weeks to avoid a replacement charge of $52.00.",
+    "expected_dates": [],
+    "expected_amounts": [
+      "7.80",
+      "52.00"
+    ],
+    "expected_deadline": "within:2:week"
+  },
+  {
+    "id": "n17",
+    "text": "KESTREL FIRE MARSHAL (FICTIONAL)\nCorrect the listed hazards. A reinspection will occur on the 21st of September 2027. The reinspection fee is $95.00.",
+    "expected_dates": [
+      "2027-09-21"
+    ],
+    "expected_amounts": [
+      "95.00"
+    ],
+    "expected_deadline": null
+  },
+  {
+    "id": "n18",
+    "text": "JUNIPER UTILITIES (FICTIONAL)\nService will be interrupted on March 9 for meter replacement. No payment is required.",
+    "expected_dates": [
+      "--03-09"
+    ],
+    "expected_amounts": [],
+    "expected_deadline": null
+  },
+  {
+    "id": "n19",
+    "text": "PINECREST BUSINESS LICENSING (FICTIONAL)\nYour renewal application is due on February 28, 2027. The fee is $75.00; after that date it is $112.50.",
+    "expected_dates": [
+      "2027-02-28"
+    ],
+    "expected_amounts": [
+      "75.00",
+      "112.50"
+    ],
+    "expected_deadline": "2027-02-28"
+  },
+  {
+    "id": "n20",
+    "text": "LARKSPUR PLANNING BOARD (FICTIONAL)\nA public hearing will be held October 12, 2027. Written comments are accepted until October 8, 2027.",
+    "expected_dates": [
+      "2027-10-08",
+      "2027-10-12"
+    ],
+    "expected_amounts": [],
+    "expected_deadline": "2027-10-08"
+  },
+  {
+    "id": "n21",
+    "text": "DOVETAIL CHILD SUPPORT OFFICE (FICTIONAL)\nYou have 20 days from the date of service to respond. The proposed monthly obligation is $389.00.",
+    "expected_dates": [],
+    "expected_amounts": [
+      "389.00"
+    ],
+    "expected_deadline": "within:20:day"
+  },
+  {
+    "id": "n22",
+    "text": "THORNBURY WASTE SERVICES (FICTIONAL)\nAnnual collection charges of fifty dollars are payable by June 30, 2027.",
+    "expected_dates": [
+      "2027-06-30"
+    ],
+    "expected_amounts": [
+      "50.00"
+    ],
+    "expected_deadline": "2027-06-30"
+  },
+  {
+    "id": "n23",
+    "text": "IRONWOOD VETERANS DESK (FICTIONAL)\nProvide the missing records within one month, or your claim will be decided on the evidence on file.",
+    "expected_dates": [],
+    "expected_amounts": [],
+    "expected_deadline": "within:1:month"
+  },
+  {
+    "id": "n24",
+    "text": "SEABRIGHT HARBOR COMMISSION (FICTIONAL)\nMooring fees of $1,200 are due quarterly. Payment for this quarter must arrive before the 1st of April, 2027.",
+    "expected_dates": [
+      "2027-04-01"
+    ],
+    "expected_amounts": [
+      "1200.00"
+    ],
+    "expected_deadline": "2027-04-01"
+  }
+]

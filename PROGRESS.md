@@ -1,0 +1,43 @@
+# Progress
+
+## Evidence of Amplify skill use
+
+- 2026-12-24: Agent Toolkit for AWS installed (26 skills, including `aws-amplify`).
+- 2026-12-24: `aws-amplify` skill loaded during planning. Keep a screenshot of this session as proof.
+
+## Milestones
+
+- [x] Plan approved
+- [x] Scaffold (backend and frontend)
+- [x] Shared logic and unit tests
+- [x] Lambdas tested with sample events
+- [x] State machine and CDK synth
+- [x] React UI and component tests
+- [x] Playwright end-to-end test
+- [x] Evaluation with mocks
+- [x] Secret scan of publishable files (repeat before the first push; no commits yet)
+- [ ] Deployment (approval per step)
+- [ ] Live test of one sample notice
+- [x] Evaluation on AWS (24 notices, text input)
+- [x] DEMO_SCRIPT.md
+- [x] ARTICLE_DRAFT.md
+- [x] README and LICENSE
+
+## Notes
+
+- 2026-12-24: Chosen: Paid plan upgrade with Textract, Guardrails for masking, Claude Haiku 5.5.
+- Upgrade to the Paid plan: owner declined on 2026-12-24.
+- 2026-12-24: Textract and Comprehend are denied on the Free plan. See PLAN.md section 1.
+- 2026-12-24: Region is us-east-2.
+- Deadline: January 15, 2027, 11:59 PM PST.
+- 2026-12-24: Local build done. 50 tests and 2 end-to-end tests pass. CDK synth passes. Nothing created in AWS.
+- 2026-12-24: gitleaks on publishable files: no leaks. Its 29 findings in cdk.out (ignored by git) were in generated templates.
+- Not yet verified against real AWS: Textract, both guardrails, the Claude call, IAM permissions.
+- Not yet done: screen reader and contrast audit of the UI.
+- 2026-12-24: Test call to Claude Haiku 5.5 failed with AccessDeniedException ("not available for this account"). All Claude models checked show no agreement, and the Anthropic use case form is not filled out in us-east-2. User to submit the form, then retest. Amazon Nova Lite shows as available.
+- 2026-12-24: Switched to Nova 2 Lite and free OCR. The packaged OCR Lambda ran locally on a sample PDF and photo. Claude remains blocked.
+- Owner to confirm the hackathon rules allow a non-Claude model and no Textract.
+- 2026-12-24: Region bootstrapped and sandbox deployed to us-east-2. Two samples ran end to end (12.9 s photo, 5.0 s PDF). Summary grades 2.2 and 6.1. Both left dates out after the retry: the issue date in both, and the May 1, 2027 termination date in the benefits notice. The check flagged them. Prompt fix pending.
+- 2026-12-24: Prompt fix and retry-with-sentence fix made and deployed. Water bill now complete; Nova still omits May 1, 2027 in the benefits notice. The warning now quotes the missed sentence from the letter.
+- 2026-12-24: Real evaluation: 24 of 24 complete, grade 9.0 to 4.1, Bedrock cost $0.00068 per notice. See eval/results.md.
+- 2026-12-24: Code published to a public GitHub repository.

@@ -1,0 +1,37 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ERROR_MESSAGES } from '../shared/errors';
+import type { Result } from '../shared/schema';
+import { checkFile, submitNotice, UserError, waitForResult } from './api';
+
+export type NoticeState =
+  | { phase: 'idle' }
+  | { phase: 'loading'; message: string }
+  | { phase: 'error'; message: string }
+  | { phase: 'done'; result: Result; mock: boolean };
+
+export function useNotice() {
+  const [state, setState] = useState<NoticeState>({ phase: 'idle' });
+  const current = useRef<AbortController | null>(null);
+  useEffect(() => () => current.current?.abort(), []);
+
+  const process = useCallback(async (getFile: () => Promise<File>) => {
+    current.current?.abort();
+    const controller = (current.current = new AbortController());
+    const set = (next: NoticeState) => !controller.signal.aborted && setState(next);
+    try {
+      set({ phase: 'loading', message: 'Uploading your notice…' });
+      const file = await getFile();
+      const problem = checkFile(file);
+      if (problem) return set({ phase: 'error', message: problem });
+      const jobId = await submitNotice(file);
+      set({ phase: 'loading', message: 'Reading and rewriting your notice. This can take a minute.' });
+      const view = await waitForResult(jobId, controller.signal);
+      if (view.result) set({ phase: 'done', result: view.result, mock: view.mock ?? false });
+      else set({ phase: 'error', message: view.message ?? ERROR_MESSAGES.INTERNAL });
+    } catch (error) {
+      set({ phase: 'error', message: error instanceof UserError ? error.message : ERROR_MESSAGES.INTERNAL });
+    }
+  }, []);
+
+  return { state, process };
+}

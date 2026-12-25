@@ -1,0 +1,417 @@
+{
+  "Comment": "Notice Translator pipeline",
+  "StartAt": "Validate",
+  "TimeoutSeconds": 900,
+  "States": {
+    "Validate": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${ValidateArn}",
+        "Payload.$": "$"
+      },
+      "OutputPath": "$.Payload",
+      "TimeoutSeconds": 120,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException",
+            "ThrottlingException",
+            "ProvisionedThroughputExceededException",
+            "ServiceUnavailableException",
+            "InternalServerError"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.Timeout"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Code INVALID_FILE"
+        },
+        {
+          "ErrorEquals": [
+            "InvalidModelOutput"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Code MODEL_INVALID"
+        },
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Code INVALID_FILE"
+        }
+      ],
+      "Next": "CheckFile"
+    },
+    "CheckFile": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.errorCode",
+          "IsPresent": true,
+          "Next": "RecordFailure"
+        }
+      ],
+      "Default": "ExtractText"
+    },
+    "CheckOcr": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.errorCode",
+          "IsPresent": true,
+          "Next": "RecordFailure"
+        }
+      ],
+      "Default": "MaskPII"
+    },
+    "MaskPII": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${MaskArn}",
+        "Payload.$": "$"
+      },
+      "OutputPath": "$.Payload",
+      "TimeoutSeconds": 120,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException",
+            "ThrottlingException",
+            "ProvisionedThroughputExceededException",
+            "ServiceUnavailableException",
+            "InternalServerError"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.Timeout"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Code MASKING_FAILED"
+        },
+        {
+          "ErrorEquals": [
+            "InvalidModelOutput"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Code MODEL_INVALID"
+        },
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Code MASKING_FAILED"
+        }
+      ],
+      "Next": "CheckMask"
+    },
+    "CheckMask": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.errorCode",
+          "IsPresent": true,
+          "Next": "RecordFailure"
+        }
+      ],
+      "Default": "Summarize"
+    },
+    "Summarize": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${SummarizeArn}",
+        "Payload.$": "$"
+      },
+      "OutputPath": "$.Payload",
+      "TimeoutSeconds": 120,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "InvalidModelOutput"
+          ],
+          "IntervalSeconds": 1,
+          "MaxAttempts": 1
+        },
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException",
+            "ThrottlingException",
+            "ProvisionedThroughputExceededException",
+            "ServiceUnavailableException",
+            "InternalServerError"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.Timeout"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Code INTERNAL"
+        },
+        {
+          "ErrorEquals": [
+            "InvalidModelOutput"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Code MODEL_INVALID"
+        },
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Code INTERNAL"
+        }
+      ],
+      "Next": "CheckSummary"
+    },
+    "CheckSummary": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.errorCode",
+          "IsPresent": true,
+          "Next": "RecordFailure"
+        }
+      ],
+      "Default": "Evaluate"
+    },
+    "Evaluate": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${EvaluateArn}",
+        "Payload.$": "$"
+      },
+      "OutputPath": "$.Payload",
+      "TimeoutSeconds": 120,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException",
+            "ThrottlingException",
+            "ProvisionedThroughputExceededException",
+            "ServiceUnavailableException",
+            "InternalServerError"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.Timeout"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Code INTERNAL"
+        },
+        {
+          "ErrorEquals": [
+            "InvalidModelOutput"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Code MODEL_INVALID"
+        },
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Code INTERNAL"
+        }
+      ],
+      "Next": "NeedsRetry"
+    },
+    "NeedsRetry": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.retry",
+          "BooleanEquals": true,
+          "Next": "Summarize"
+        }
+      ],
+      "Default": "Done"
+    },
+    "Code INVALID_FILE": {
+      "Type": "Pass",
+      "Parameters": {
+        "jobId.$": "$.jobId",
+        "errorCode": "INVALID_FILE"
+      },
+      "Next": "RecordFailure"
+    },
+    "Code OCR_FAILED": {
+      "Type": "Pass",
+      "Parameters": {
+        "jobId.$": "$.jobId",
+        "errorCode": "OCR_FAILED"
+      },
+      "Next": "RecordFailure"
+    },
+    "Code OCR_TIMEOUT": {
+      "Type": "Pass",
+      "Parameters": {
+        "jobId.$": "$.jobId",
+        "errorCode": "OCR_TIMEOUT"
+      },
+      "Next": "RecordFailure"
+    },
+    "Code MASKING_FAILED": {
+      "Type": "Pass",
+      "Parameters": {
+        "jobId.$": "$.jobId",
+        "errorCode": "MASKING_FAILED"
+      },
+      "Next": "RecordFailure"
+    },
+    "Code MODEL_INVALID": {
+      "Type": "Pass",
+      "Parameters": {
+        "jobId.$": "$.jobId",
+        "errorCode": "MODEL_INVALID"
+      },
+      "Next": "RecordFailure"
+    },
+    "Code INTERNAL": {
+      "Type": "Pass",
+      "Parameters": {
+        "jobId.$": "$.jobId",
+        "errorCode": "INTERNAL"
+      },
+      "Next": "RecordFailure"
+    },
+    "RecordFailure": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${FailArn}",
+        "Payload.$": "$"
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException",
+            "ThrottlingException",
+            "ProvisionedThroughputExceededException",
+            "ServiceUnavailableException",
+            "InternalServerError"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "IsSystemFailure"
+    },
+    "IsSystemFailure": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.system",
+          "BooleanEquals": true,
+          "Next": "SystemFailure"
+        }
+      ],
+      "Default": "Done"
+    },
+    "SystemFailure": {
+      "Type": "Fail",
+      "Error": "SystemFailure"
+    },
+    "Done": {
+      "Type": "Succeed"
+    },
+    "ExtractText": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${OcrArn}",
+        "Payload.$": "$"
+      },
+      "OutputPath": "$.Payload",
+      "TimeoutSeconds": 150,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException",
+            "ThrottlingException",
+            "ProvisionedThroughputExceededException",
+            "ServiceUnavailableException",
+            "InternalServerError"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.Timeout"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Code OCR_TIMEOUT"
+        },
+        {
+          "ErrorEquals": [
+            "InvalidModelOutput"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Code MODEL_INVALID"
+        },
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Code OCR_FAILED"
+        }
+      ],
+      "Next": "CheckOcr"
+    }
+  }
+}

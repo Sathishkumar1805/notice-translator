@@ -1,0 +1,44 @@
+[
+  {
+    "file": "fictional-water-shutoff.png",
+    "title": "Water bill past due (photo)",
+    "type": "image/png",
+    "text": "MAPLE HARBOR WATER OFFICE (FICTIONAL)\nNotice date: February 1, 2027\n\nDear Jordan Sample,\n\nOur records indicate that your residential water account remains delinquent in the amount of $184.50.\nIn order to avoid discontinuation of service, remittance must be received no later than March 5, 2027.\nShould service be discontinued, a restoration fee of $45.00 will additionally be assessed.\n\nInquiries may be directed to the Billing Division at 555-010-0142."
+  },
+  {
+    "file": "fictional-property-tax.pdf",
+    "title": "Property tax assessment (PDF)",
+    "type": "application/pdf",
+    "text": "TOWN OF FERNWICK ASSESSOR (FICTIONAL)\nDate of issuance: January 20, 2027\n\nDear Casey Example,\n\nThe assessed valuation of the aforementioned property has been determined to be $212,000.00.\nTaxpayers who contest this determination are required to submit a written appeal within 30 days\nof the date of this notification. Applications received subsequent to that period will not be considered.\nThe first installment, totaling $1,640.25, is due on 04/15/2027.\n\nQuestions concerning this assessment may be addressed to 555-010-0177."
+  },
+  {
+    "file": "fictional-benefits-renewal.pdf",
+    "title": "Benefit renewal (PDF)",
+    "type": "application/pdf",
+    "text": "CEDAR COUNTY DEPARTMENT OF FAMILY SUPPORT (FICTIONAL)\nMarch 1, 2027\n\nDear Riley Placeholder,\n\nContinuation of your household assistance benefit of $316.00 per month is contingent upon completion\nof an annual eligibility recertification. You are required to furnish proof of income and residency\nby April 2, 2027. Failure to comply will result in termination of benefits effective May 1, 2027.\n\nFor assistance, contact your caseworker at 555-010-0119 or help@example.org."
+  },
+  {
+    "file": "fictional-parking-citation.png",
+    "title": "Parking ticket (photo)",
+    "type": "image/png",
+    "text": "CITY OF BRIGHTWATER PARKING BUREAU (FICTIONAL)\nCitation issued 02/10/2027\n\nA vehicle registered in your name was observed in violation of the posted parking restriction.\nThe civil penalty is $35.00. Payment must be received within 14 days. After that period the\npenalty increases to $70.00. You may request a hearing in writing before February 24, 2027.\n\nParking Bureau: 555-010-0163"
+  },
+  {
+    "file": "fictional-jury-summons.pdf",
+    "title": "Jury summons (PDF)",
+    "type": "application/pdf",
+    "text": "PINE RIDGE DISTRICT COURT (FICTIONAL)\n\nDear Morgan Specimen,\n\nYou are hereby summoned to appear for jury service on June 7, 2027 at 8:30 in the morning.\nThe enclosed questionnaire must be completed and returned within 10 days of receipt.\nJurors are compensated at the rate of $40.00 per day of attendance.\nRequests for postponement must be submitted no later than May 24, 2027.\n\nJury Office: 555-010-0128"
+  },
+  {
+    "file": "fictional-housing-inspection.png",
+    "title": "Housing inspection (photo)",
+    "type": "image/png",
+    "text": "LAKEVIEW HOUSING AUTHORITY (FICTIONAL)\nApril 3, 2027\n\nDear Taylor Demo,\n\nAn annual inspection of your dwelling unit has been scheduled for April 21, 2027.\nAn authorized adult must be present to provide access. If you are unable to accommodate this\nappointment, you must notify this office before April 14, 2027. A missed inspection may result\nin an administrative charge of $25.00.\n\nInspection desk: 555-010-0155"
+  },
+  {
+    "file": "fictional-spanish-notice.pdf",
+    "title": "Notice in Spanish (shows the English-only message)",
+    "type": "application/pdf",
+    "text": "OFICINA DE AGUA DE MAPLE HARBOR (FICTICIA)\n\nEstimado residente:\n\nNuestros registros indican que su cuenta de agua tiene un saldo pendiente de $184.50.\nPara evitar la interrupción del servicio, debe enviar su pago antes del 5 de marzo de 2027.\nSi tiene preguntas, comuníquese con nuestra oficina al 555-010-0142."
+  }
+]

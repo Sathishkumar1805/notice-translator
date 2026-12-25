@@ -1,0 +1,15 @@
+node_modules/
+cdk.out/
+.amplify/
+amplify_outputs*.json
+.env
+.env.*
+dist/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.DS_Store
+public/samples/*
+!public/samples/fictional-*
+!public/samples/index.json
