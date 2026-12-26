@@ -1,4 +1,5 @@
 import { findAmounts, findDates, findDeadlines, normalizeAmount, summaryText } from './extract';
+import { workedDates } from './dates';
 import { CONTACT } from './proof';
 import type { Item, Summary } from './schema';
 import { sentenceRanges, type Range } from './sentences';
@@ -14,7 +15,8 @@ const WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', '
 /** Dates, amounts and contacts the summary states that the letter does not. */
 export function findInvented(originalText: string, summary: Summary): Item[] {
   const text = summaryText(summary);
-  const dates = findDates(originalText).map((d) => d.value);
+  // A date counted correctly from a time limit in the letter is shown with its working, not as invented.
+  const dates = [...findDates(originalText).map((d) => d.value), ...workedDates(originalText).map((w) => w.date)];
   const amounts = new Set(findAmounts(originalText).map((a) => a.value));
   // A figure with cents counts even without "$", as in a table on a bill.
   for (const m of originalText.matchAll(/(?<![\d,.])(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}(?![\d,])/g)) amounts.add(normalizeAmount(m[0]));

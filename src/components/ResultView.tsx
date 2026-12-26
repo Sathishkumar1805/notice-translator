@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { deadlineCalendar } from '../../shared/calendar';
+import { explain, longDate, workedDates } from '../../shared/dates';
 import { findInvented, type Range } from '../../shared/evidence';
 import { extractItems } from '../../shared/extract';
 import { proofOf } from '../../shared/proof';
@@ -55,6 +56,7 @@ export function ResultView({ result, mock, jobId }: { result: Result; mock: bool
   const [shown, setShown] = useState<{ line: string; ranges: Range[]; of: Result }>();
   const current = shown?.of === result ? shown : undefined;
   const dated = found.filter((i) => i.kind === 'deadline' && /^\d{4}-/.test(i.value));
+  const worked = workedDates(originalText);
   /** A summary line, with a button when the letter has a sentence to show for it. */
   const proven = (line: string) => {
     const { ranges, backed } = proofOf(originalText, line, sources);
@@ -169,6 +171,23 @@ export function ResultView({ result, mock, jobId }: { result: Result; mock: bool
             <button key={d.value} type="button" className={styles.calendar} onClick={() => download(d.value)}>
               Add {d.raw} to your calendar
             </button>
+          ))}
+          {worked.map((w) => (
+            <div key={w.date} className={styles.worked}>
+              <p>
+                <strong>Date worked out from "{w.phrase}":</strong> {explain(w)}
+              </p>
+              <p>
+                {w.assumed
+                  ? 'Your letter does not say when the count starts. We used the date on the letter. Check with the agency.'
+                  : 'Your letter does not print this date. Check it before you rely on it.'}
+              </p>
+              {!dated.some((d) => d.value === w.date) && (
+                <button type="button" className={styles.calendar} onClick={() => download(w.date)}>
+                  Add {longDate(w.date)} to your calendar
+                </button>
+              )}
+            </div>
           ))}
           <h3>Amounts</h3>
           {summary.amounts.length ? (

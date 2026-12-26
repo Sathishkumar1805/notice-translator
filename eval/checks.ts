@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { ApplyGuardrailCommand, BedrockRuntimeClient } from '@aws-sdk/client-bedrock-runtime';
 import { converse, findPiiWithGuardrail, verifyClaims } from '../shared/bedrock';
 import { codeFlags } from '../shared/checks';
+import { workedDates } from '../shared/dates';
 import { findInvented } from '../shared/evidence';
 import { findMissing } from '../shared/extract';
 import { maskText } from '../shared/mask';
@@ -101,7 +102,7 @@ const figures = (letter: string, s: Summary) => [
   ...findMissing(letter, s).missing.map((i) => `missing ${i.value}`),
   ...findInvented(letter, s).filter((i) => i.kind !== 'contact').map((i) => `added ${i.value}`),
 ];
-const unbacked = (s: Summary, sources?: Sources) => (sources ? linesOf(s).filter((l) => !isBacked(l, sources[l])) : []);
+const unbacked = (letter: string, s: Summary, sources?: Sources) => { const worked = workedDates(letter); return (sources ? linesOf(s).filter((l) => !isBacked(l, sources[l], worked)) : []); };
 
 async function check(letter: string, index: number) {
   const { result } = await runPipeline(letter, services);
@@ -111,7 +112,7 @@ async function check(letter: string, index: number) {
 
   const base = {
     figures: figures(letter, summary),
-    sources: unbacked(summary, sources),
+    sources: unbacked(letter, summary, sources),
     code: codeFlags(letter, summary, sources),
     reading: await read(masked, placeholders, summary),
     claims: claimsOf(summary),
@@ -145,7 +146,7 @@ async function check(letter: string, index: number) {
     const t = (tally[name] ??= empty());
     t.n++;
     t.figures += +fresh(figures(letter, planted.summary), base.figures);
-    t.sources += +fresh(unbacked(planted.summary, planted.sources), base.sources);
+    t.sources += +fresh(unbacked(letter, planted.summary, planted.sources), base.sources);
     t.code += +code;
     t.reading += +reading;
     t.both += +(code || reading);
@@ -161,7 +162,7 @@ async function main() {
       await check(letter, index);
     } catch (error) {
       errors++;
-      notes.push(`letter ${index + 1} did not finish: ${(error as Error).name}`);
+      notes.push(`letter ${index + 1} did not finish: ${(error as Error).name}: ${(error as Error).message.slice(0, 80)}`);
     }
   }
   const rows = (Object.keys(MISTAKES) as Mistake[]).filter((k) => tally[k]).map((k) => [MISTAKES[k], tally[k]!] as const);

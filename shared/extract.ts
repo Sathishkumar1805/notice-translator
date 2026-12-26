@@ -46,8 +46,29 @@ export const normalizeAmount = (raw: string): string => Number(raw.replace(/[$,\
 const NUMBER = '\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?';
 const AMOUNT = new RegExp(`\\$\\s?(?:${NUMBER})|\\b(?:${NUMBER})\\s?(?:dollars?|USD)\\b`, 'gi');
 
+const SMALL = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const NUMBER_WORD = `(?:${[...TENS, 'hundred', 'thousand', ...[...SMALL].reverse()].join('|')})`;
+// An amount written out, such as "one hundred and twenty-five dollars".
+const SPELLED = new RegExp(`\\b${NUMBER_WORD}(?:(?:\\s+and\\s+|[\\s-]+)${NUMBER_WORD})*\\s+dollars?\\b`, 'gi');
+
+function spelledValue(words: string): number {
+  let total = 0;
+  let group = 0;
+  for (const word of words.toLowerCase().split(/[\s-]+/)) {
+    if (word === 'hundred') group = (group || 1) * 100;
+    else if (word === 'thousand') {
+      total += (group || 1) * 1000;
+      group = 0;
+    } else group += SMALL.indexOf(word) + 1 || (TENS.indexOf(word) >= 0 ? (TENS.indexOf(word) + 2) * 10 : 0);
+  }
+  return total + group;
+}
+
 export function findAmounts(text: string): Found[] {
-  return [...text.matchAll(AMOUNT)].map((m) => ({ value: normalizeAmount(m[0]), raw: m[0], index: m.index }));
+  const figures = [...text.matchAll(AMOUNT)].map((m) => ({ value: normalizeAmount(m[0]), raw: m[0], index: m.index }));
+  const spelled = [...text.matchAll(SPELLED)].map((m) => ({ value: spelledValue(m[0]).toFixed(2), raw: m[0], index: m.index }));
+  return [...figures, ...spelled].sort((a, b) => a.index - b.index);
 }
 
 const WITHIN =

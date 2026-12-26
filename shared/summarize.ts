@@ -1,3 +1,4 @@
+import { noticeDate } from './dates';
 import { findMissing, summaryText } from './extract';
 import { restore, type Placeholders } from './mask';
 import type { Sources } from './proof';
@@ -36,7 +37,8 @@ Rules:
 - Before you answer, check the notice line by line for dates and dollar amounts. Each one must appear in your answer.
 - Include every date, dollar amount and time limit from the notice. Keep the figures exact. Keep "within 30 days" style limits with the number as digits.
 - Keep placeholders such as [NAME_1] exactly as written.
-- Do not add facts, advice or web links that are not in the notice.`;
+- Do not add facts, advice or web links that are not in the notice.
+- Never calculate a date. If the notice says "within 14 days", write "within 14 days", not the date it falls on.`;
 
 export interface Attempt {
   missing: Item[];
@@ -94,6 +96,27 @@ export interface Reply {
   sources?: Sources;
 }
 
+const REFERS_BACK = /\b(?:that|said|same)\s+(?:date|day|period|time|deadline)\b|\bafter which\b|\bthereafter\b/i;
+const THIS_NOTICE = /\bdate\s+of\s+this\s+(?:notice|notification|letter)\b/i;
+
+/**
+ * A sentence such as "after that date it is $112.50" or "within 30 days of the date of this notice"
+ * is only half a source. This adds the sentence it points to.
+ */
+function withReferred(numbers: number[], sentences: string[], maskedText: string): number[] {
+  const out = new Set(numbers);
+  const issued = noticeDate(maskedText);
+  for (const n of numbers) {
+    const sentence = sentences[n]!;
+    if (n > 0 && REFERS_BACK.test(sentence)) out.add(n - 1);
+    if (issued && THIS_NOTICE.test(sentence)) {
+      const at = sentences.findIndex((s) => s.includes(issued.raw));
+      if (at >= 0) out.add(at);
+    }
+  }
+  return [...out].sort((a, b) => a - b);
+}
+
 /** Throws NotANotice only when the model says so outright; the flag is not part of the summary. */
 export function parseReply(raw: string, maskedText = ''): Reply {
   const start = raw.indexOf('{');
@@ -118,9 +141,10 @@ export function parseReply(raw: string, maskedText = ''): Reply {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
     const { text, from } = value as { text?: unknown; from?: unknown };
     if (typeof text !== 'string') return value;
-    const quotes = (Array.isArray(from) ? from : [])
-      .map((n) => sentences[Number(String(n).replace(/^S/i, '')) - 1])
-      .filter((q): q is string => !!q);
+    const numbers = (Array.isArray(from) ? from : [])
+      .map((n) => Number(String(n).replace(/^S/i, '')) - 1)
+      .filter((n) => !!sentences[n]);
+    const quotes = withReferred(numbers, sentences, maskedText).map((n) => sentences[n]!);
     if (quotes.length) sources[text] = [...new Set([...(sources[text] ?? []), ...quotes])];
     return text;
   };

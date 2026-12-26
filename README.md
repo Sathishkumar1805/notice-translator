@@ -12,7 +12,7 @@ Upload a public government notice (PDF or photo) and get it in plain English, wi
 2. Stops if the notice is not English.
 3. Masks personal data with a Bedrock Guardrail before any model call.
 4. Asks Amazon Nova 2 Lite on Bedrock for a structured plain-language summary. The same call says whether the document is a government or agency notice; if not, the app stops. The screen shows which step is running.
-6. Shows its proof: a summary line with a date, amount or contact links to the matching sentence in the letter, any date, amount or contact not found in the letter is flagged, the model names the letter sentences each line came from and code checks them, some mix-ups and a second AI reading's doubts are listed, you can plant a mistake and watch the checks, and a dated deadline can be added to a calendar.
+6. Shows its proof: a summary line with a date, amount or contact links to the matching sentence in the letter, any date, amount or contact not found in the letter is flagged, the model names the letter sentences each line came from and code checks them, some mix-ups and a second AI reading's doubts are listed, you can plant a mistake and watch the checks, and a dated deadline can be added to a calendar. When a letter says only "within N days", code works out the date and shows the working.
 5. Checks in code that every date, amount and deadline is in the summary, and measures the Flesch-Kincaid reading grade. It retries once for each problem.
 
 ## Architecture
@@ -84,9 +84,10 @@ Logs hold job IDs, timings, counts and error names only. Uploads are deleted aft
 - Scanned PDFs with no text layer are not supported. Upload a photo of the page instead.
 - Photo reading uses free OCR: blurry or badly lit photos may be misread. It was tuned on 12 simulated photos, not real ones. A figure misread the same way twice gets no warning.
 - The check compares against the text that OCR read. If OCR misreads a figure, the check cannot know.
-- Amounts written in words ("fifty dollars") are not detected.
+- Amounts written in words are read only when followed by "dollars".
+- Dates counted from "within N days" skip business days and counts that start on receipt. When the letter does not say where a count starts, the date on the letter is used and the page says so.
 - Masking relies on the guardrail and may miss some personal data.
-- The checks can miss mistakes and can raise false alarms. In a test on 30 summaries they caught 172 of 173 planted mistakes, but 9 unchanged summaries also got a warning (see [eval/checks.md](eval/checks.md)). The planted mistakes were blunt.
+- The checks can miss mistakes and can raise false alarms. In a test on 30 summaries they caught 171 of 172 planted mistakes and warned on 1 unchanged summary. The false alarms were fixed using those same 30 letters, so expect more on new ones (see [eval/checks.md](eval/checks.md)). The planted mistakes were blunt.
 - Flesch-Kincaid is a rough estimate of reading difficulty.
 
 ## License

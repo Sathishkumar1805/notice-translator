@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { explain, workedDates } from './dates';
 import { restore, type Placeholders } from './mask';
 import { splitSentences } from './readability';
 import type { Summary } from './schema';
@@ -18,7 +19,7 @@ export function claimsOf(s: Summary): string[] {
   return [
     ...splitSentences(s.what_it_says).map((t) => t.trim()),
     ...s.what_you_must_do,
-    ...(s.deadline ? [`The deadline to act is: ${s.deadline}`] : []),
+    ...(s.deadline ? [`A date or time limit the reader should know: ${s.deadline}`] : []),
     ...s.amounts.map((a) => `An amount in the letter: ${a}`),
   ];
 }
@@ -32,7 +33,9 @@ export function remask(text: string, placeholders: Placeholders): string {
 
 export function verifyData(maskedText: string, claims: string[]): string {
   const safe = (t: string) => t.replace(/<\/?\s*(?:notice|claims)\s*>/gi, '');
-  return `<notice>\n${safe(maskedText)}\n</notice>\n<claims>\n${claims.map((c, i) => `${i + 1}. ${safe(c)}`).join('\n')}\n</claims>`;
+  // Dates counted by code, so the model does not doubt one for not being printed.
+  const counted = workedDates(maskedText).map((w) => `\nCalculated from this letter: ${explain(w)}`).join('');
+  return `<notice>\n${safe(maskedText)}${counted}\n</notice>\n<claims>\n${claims.map((c, i) => `${i + 1}. ${safe(c)}`).join('\n')}\n</claims>`;
 }
 
 /** The claims the model could not support. Only the claim is returned: the model's own words are never shown. */

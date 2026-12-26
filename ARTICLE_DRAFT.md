@@ -38,8 +38,9 @@ A check the reader cannot see is hard to trust. So code numbers every sentence o
 - If a line's dates or amounts are not in the sentences it named, the app says so.
 - Anything the summary left out is added in the letter's own words.
 - A dated deadline can be added to a calendar.
+- A letter often says "within 30 days" and never prints the date. Code counts it, shows the working and adds it to a calendar. On my sample tax notice that is February 19, 2027, the last day to appeal. It does not guess when the count starts on the day you receive the letter, or runs in business days.
 
-My first version failed. The model wrote the numbers in a way that broke its own output, skipped half of them, and 7 of 30 letters did not finish. Adding one worked example to the instructions and accepting small format slips fixed it: in the next run it gave a source for 129 of 129 lines.
+My first version failed. The model wrote the numbers in a way that broke its own output, skipped half of them, and 7 of 30 letters did not finish. Adding one worked example to the instructions and accepting small format slips fixed it: in later runs it gave a source for every line.
 
 ## Try to fool it
 
@@ -65,20 +66,21 @@ I planted one mistake at a time in real model summaries of 30 fictional notices 
 | Planted mistake | Figure checks only | All my code checks | Second AI reading | Code and AI reading | AWS grounding |
 |---|---|---|---|---|---|
 | Wrong amount or date | 49/49 | 49/49 | 49/49 | 49/49 | 48/49 |
-| Date left out | 24/25 | 24/25 | 11/25 | 25/25 | 3/25 |
-| Two dates or amounts swapped | 0/19 | 16/19 | 19/19 | 19/19 | 17/19 |
-| Action reversed | 0/28 | 3/28 | 28/28 | 28/28 | 22/28 |
-| "by" changed to "after" | 0/16 | 16/16 | 15/16 | 16/16 | 16/16 |
+| Date left out | 25/25 | 25/25 | 11/25 | 25/25 | 3/25 |
+| Two dates or amounts swapped | 0/18 | 13/18 | 18/18 | 18/18 | 15/18 |
+| Action reversed | 0/28 | 0/28 | 28/28 | 28/28 | 24/28 |
+| "by" changed to "after" | 0/16 | 16/16 | 16/16 | 16/16 | 16/16 |
 | Wrong phone number | 0/6 | 6/6 | 0/6 | 6/6 | 0/6 |
-| Invented claim | 0/30 | 1/30 | 29/30 | 29/30 | 30/30 |
-| **Total** | **73/173** | **115/173** | **151/173** | **172/173** | **136/173** |
-| Clean summaries warned | 3/30 | 6/30 | 5/30 | 9/30 | 2/30 |
+| Invented claim | 0/30 | 0/30 | 29/30 | 29/30 | 30/30 |
+| **Total** | **74/172** | **109/172** | **151/172** | **171/172** | **136/172** |
+| Clean summaries warned | 1/30 | 1/30 | 0/30 | 1/30 | 1/30 |
 
 What this says, including the parts that do not flatter me:
 
 - Code and AI cover each other. Code alone misses reversed actions and invented claims. The AI reading alone misses wrong phone numbers and more than half of the dropped dates.
-- AWS grounding raises far fewer warnings than my checks, 2 against 9, and it caught every invented claim. It is not built to notice what was left out, and it missed all the wrong phone numbers here.
-- My warnings are not all right. Some are real mistakes, such as a date the model worked out by itself. One letter's "fifty dollars", rewritten as $50, was a false alarm. Several were the second reading being strict about what counts as a deadline.
+- AWS grounding caught every invented claim, where my checks missed one. It is not built to notice what was left out, and it missed all the wrong phone numbers here.
+- An earlier version warned on 9 of 30 clean summaries. I read each warning. Most came from my own code: it could not read "fifty dollars", it lost the sentence that "that date" pointed back to, and it asked the second reading whether an expiry date was a "deadline to act". Fixing these brought it to 1, and that one is a real omission.
+- That 1 in 30 is optimistic. I fixed the false alarms on the same letters I measured, one second reading did not run, and new letters will likely raise more warnings.
 - The planted mistakes are blunt, and I wrote the code rules knowing what I would plant. Real mistakes can be subtler.
 
 ## What the evaluation showed

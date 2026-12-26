@@ -63,3 +63,10 @@
 - eval/checks.md: 172/173 caught, 9/30 clean summaries warned; AWS contextual grounding at 0.7: 136/173, 2/30.
 - eval/results.md rerun: 24/24, grade 9.0 to 4.5, $0.00088 per document before the second reading.
 - A test-only guardrail "notice-eval-grounding" (id y4m3yr6e59rv) was created for the comparison. It costs nothing while idle.
+
+## 2026-12-26: date math and false alarm fixes
+
+- shared/dates.ts counts "within N days/weeks/months" dates; shown with working and a calendar button. Not for business days or receipt.
+- False alarms fixed: amounts in words, "that date" sources, start date read as deadline, second-reading claim wording. The model is told not to calculate dates.
+- eval/checks.md: 171/172 caught, 1/30 clean summaries warned (was 9/30; measured on the letters used to fix them).
+- Deployed backend and site; tax and parking samples checked live; accessibility scan clean.
