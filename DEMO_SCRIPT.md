@@ -18,7 +18,7 @@ The story: an AI summary once dropped an important date, so the app proves every
 | 0:45 | Progress bar and steps | "It reads the file, hides names and phone numbers before any model sees them, then writes and checks the summary." |
 | 1:00 | **What it says**; press **Show in letter** on the first line | "Plain English. And for every date and amount, one press shows the sentence it came from." |
 | 1:20 | Press **Show in letter** on another line; hold on the highlight | "Code finds that sentence, not the model." |
-| 1:35 | **Dates and amounts check** | "Code also checks both directions: nothing important left out, and nothing added that the letter does not say." |
+| 1:35 | **Dates and amounts check** | "Code checks dates, amounts and contacts against the letter. A second AI reading looks for changed meaning. Both can miss things, so the letter stays on screen." |
 | 1:55 | **Add to your calendar** | "The deadline goes into your calendar, with a reminder three days before." |
 | 2:05 | **Reading grade level** | "Reading level, also measured in code." (Read the two numbers on screen.) |
 | 2:15 | README architecture diagram | "The site runs on the new AWS Amplify. Behind it, Step Functions reads the text, masks personal data with a Bedrock Guardrail, and calls Amazon Nova." |

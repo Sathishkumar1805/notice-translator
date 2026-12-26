@@ -12,7 +12,7 @@ Upload a public government notice (PDF or photo) and get it in plain English, wi
 2. Stops if the notice is not English.
 3. Masks personal data with a Bedrock Guardrail before any model call.
 4. Asks Amazon Nova 2 Lite on Bedrock for a structured plain-language summary. The same call says whether the document is a government or agency notice; if not, the app stops. The screen shows which step is running.
-6. Shows its proof: a summary line with a date, amount or contact links to the matching sentence in the letter, any date or amount not found in the letter is flagged, and a dated deadline can be added to a calendar.
+6. Shows its proof: a summary line with a date, amount or contact links to the matching sentence in the letter, any date, amount or contact not found in the letter is flagged, some mix-ups and a second AI reading's doubts are listed, and a dated deadline can be added to a calendar.
 5. Checks in code that every date, amount and deadline is in the summary, and measures the Flesch-Kincaid reading grade. It retries once for each problem.
 
 ## Architecture
@@ -68,7 +68,7 @@ Optional: `BEDROCK_MODEL_ID` changes the model, for example to a Claude profile 
 
 ## Cost per notice
 
-Bedrock cost was $0.00074 per document, measured over 24 notices and 8 non-notices at list prices (see [eval/results.md](eval/results.md)). Lambda and other services are not included. Each backend's WAF web ACL adds about $6 a month.
+Bedrock costs about $0.0012 per document at list prices: $0.0007 to mask and summarize, measured over 24 notices and 8 non-notices (see [eval/results.md](eval/results.md)), and about $0.0005 for the second reading, estimated from five live runs. Lambda and other services are not included. Each backend's WAF web ACL adds about $6 a month.
 
 ## Security and privacy
 
@@ -83,6 +83,7 @@ Logs hold job IDs, timings, counts and error names only. Uploads are deleted aft
 - The check compares against the text that OCR read. If OCR misreads a figure, the check cannot know.
 - Amounts written in words ("fifty dollars") are not detected.
 - Masking relies on the guardrail and may miss some personal data.
+- The checks can miss mistakes and can raise false alarms. In a test on 30 summaries they caught all 167 planted mistakes, but 9 unchanged summaries also got a warning (see [eval/checks.md](eval/checks.md)). The planted mistakes were blunt.
 - Flesch-Kincaid is a rough estimate of reading difficulty.
 
 ## License

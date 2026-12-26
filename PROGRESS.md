@@ -48,3 +48,10 @@
 - 2026-12-25: Website moved to Amplify Gen 3 (hackathon page asks for the new AWS Amplify): https://notice-translator.amplify.app. Backend unchanged apart from the allowed address. Live test: sample summarized (12.1 s), recipe rejected (5.7 s). Lock file repaired.
 - 2026-12-25: Added proof highlighting, a check for facts not in the letter, and a calendar reminder. Published and tested live with the benefit letter; the model kept May 1, 2027 in both runs.
 - 2026-12-25: 12 simulated photos showed misread and lost figures, sideways failures and a false 'not English'. Fixed (adaptive reading, rotation, two-reading comparison, deadline line breaks, English fallback): 48/48 figures locally; five photos checked live. Real phone photos not yet tested.
+
+## 2026-12-25: checks for meaning and mix-ups
+
+- Added contact checks, code mix-up checks (deadline, "by"/"after", fee) and a second model reading of the finished summary.
+- Changed the screen wording so the ticks do not suggest the whole summary is verified; corrected the demo script claim.
+- Planted-mistake test on real summaries (eval/checks.md): 73/167 before, 167/167 after; warnings on unchanged summaries 2/30 before, 9/30 after.
+- Deployed backend and site; live benefit sample and 5 simulated photos tested.

@@ -14,3 +14,4 @@
 .calendar { color: var(--accent); background: transparent; border: 2px solid var(--accent); }
 .original mark { background: #ffe58a; color: inherit; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.scope { margin-top: 0; }

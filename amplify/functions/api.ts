@@ -65,7 +65,7 @@ async function startJob(job: Job) {
 function view(job: Job): JobView {
   if (job.status === 'FAILED') return { status: 'FAILED', errorCode: job.errorCode, message: messageFor(job.errorCode) };
   if (job.status !== 'SUCCEEDED' || !job.best) return { status: job.status === 'CREATED' ? 'CREATED' : 'PROCESSING', stage: job.stage };
-  return { status: 'SUCCEEDED', result: { ...job.best, originalText: job.originalText ?? '', unsure: job.unsure } };
+  return { status: 'SUCCEEDED', result: { ...job.best, originalText: job.originalText ?? '', unsure: job.unsure, doubts: job.doubts, meaningChecked: job.meaningChecked } };
 }
 
 export const handler = logged<APIGatewayProxyEvent, APIGatewayProxyResult>(

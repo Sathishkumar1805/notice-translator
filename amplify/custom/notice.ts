@@ -124,14 +124,20 @@ export class NoticeService extends Construct {
     jobAccess(summarize);
     // A US inference profile can route to any of these Regions.
     const foundationModel = modelId.replace(/^(us|global)\./, '');
-    allow(summarize, ['bedrock:InvokeModel'], [
+    const modelArns = [
       `arn:aws:bedrock:${stack.region}:${stack.account}:inference-profile/${modelId}`,
       ...['us-east-1', 'us-east-2', 'us-west-2'].map((r) => `arn:aws:bedrock:${r}::foundation-model/${foundationModel}`),
-    ]);
+    ];
+    allow(summarize, ['bedrock:InvokeModel'], modelArns);
     allow(summarize, ['bedrock:ApplyGuardrail'], [modelGuardrail.arn]);
 
-    const evaluate = fn('Evaluate', 'evaluate', tableEnv);
+    // Evaluate also has the model read the finished summary against the letter once.
+    const evaluate = fn('Evaluate', 'evaluate', {
+      ...tableEnv, MODEL_ID: modelId, GUARDRAIL_ID: modelGuardrail.id, GUARDRAIL_VERSION: modelGuardrail.version,
+    }, 90);
     jobAccess(evaluate);
+    allow(evaluate, ['bedrock:InvokeModel'], modelArns);
+    allow(evaluate, ['bedrock:ApplyGuardrail'], [modelGuardrail.arn]);
     const fail = fn('Fail', 'fail', tableEnv);
     jobAccess(fail);
 

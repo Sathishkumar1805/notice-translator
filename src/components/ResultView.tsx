@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { deadlineCalendar } from '../../shared/calendar';
 import { findInvented, locate, type Range } from '../../shared/evidence';
 import { extractItems } from '../../shared/extract';
+import { findMixups } from '../../shared/roles';
 import type { Item, Result } from '../../shared/schema';
 import { missedSentences, TARGET_GRADE } from '../../shared/summarize';
 import styles from './ResultView.module.css';
@@ -11,7 +12,7 @@ export const DISCLAIMER =
 // A fixed address. A link written by the model is never shown.
 export const AGENCY_LINK = 'https://www.usa.gov/agency-index';
 
-const KIND = { date: 'Date', amount: 'Amount', deadline: 'Deadline' } as const;
+const KIND = { date: 'Date', amount: 'Amount', deadline: 'Deadline', contact: 'Contact' } as const;
 
 /** The letter, with the chosen sentences marked. */
 function Letter({ text, ranges }: { text: string; ranges: Range[] }) {
@@ -40,7 +41,7 @@ function download(date: string) {
 }
 
 export function ResultView({ result, mock }: { result: Result; mock: boolean }) {
-  const { summary, found, missing, grades, originalText, unsure = [] } = result;
+  const { summary, found, missing, grades, originalText, unsure = [], doubts = [], meaningChecked } = result;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), [result]);
   // Copied from the letter by code, so it does not depend on the model.
@@ -48,6 +49,7 @@ export function ResultView({ result, mock }: { result: Result; mock: boolean }) 
   // A figure the photo reader doubted is covered by the "Hard to read" box, not called invented.
   const doubted = new Set(extractItems(unsure.join('. ')).map((i) => i.value));
   const invented = findInvented(originalText, summary).filter((i) => !doubted.has(i.value));
+  const mixups = findMixups(originalText, summary);
   const [shown, setShown] = useState<{ line: string; ranges: Range[]; of: Result }>();
   const current = shown?.of === result ? shown : undefined;
   const dated = found.filter((i) => i.kind === 'deadline' && /^\d{4}-/.test(i.value));
@@ -85,6 +87,9 @@ export function ResultView({ result, mock }: { result: Result; mock: boolean }) 
           Find the official agency website (opens in a new tab)
         </a>
       </p>
+      <p className={styles.scope}>
+        <strong>Checks look for mistakes but cannot catch all of them.</strong> Read your letter before you act.
+      </p>
       {unsure.length > 0 && (
         <div className={styles.warning}>
           <p>
@@ -121,6 +126,34 @@ export function ResultView({ result, mock }: { result: Result; mock: boolean }) 
             <strong>Check this:</strong> the summary mentions {invented.map((i) => i.raw).join('; ')}, which we could not find
             in your letter. Trust the letter.
           </p>
+        </div>
+      )}
+      {mixups.length + doubts.length > 0 && (
+        <div className={styles.warning}>
+          {mixups.length > 0 && (
+            <>
+              <p>
+                <strong>Possible mix-up:</strong>
+              </p>
+              <ul>
+                {mixups.map((m) => (
+                  <li key={m}>{m}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {doubts.length > 0 && (
+            <>
+              <p>
+                <strong>Second reading:</strong> an AI check could not match these statements to your letter.
+              </p>
+              <ul>
+                {doubts.map((d) => (
+                  <li key={d}>{d}</li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       )}
       <p role="status" className={styles.hidden}>
@@ -186,6 +219,9 @@ export function ResultView({ result, mock }: { result: Result; mock: boolean }) 
           ) : (
             unsure.length === 0 && <p>No date or amount was found in the summary that is not in your letter.</p>
           )}
+          {meaningChecked === false && <p>The second AI reading did not run this time.</p>}
+          {meaningChecked && doubts.length === 0 && <p>A second AI reading raised no doubts. It can miss things.</p>}
+          <p>Dates, amounts and contacts are checked by code. Read the letter for everything else.</p>
         </section>
         <section className={styles.card} aria-labelledby="reading">
           <h3 id="reading">Reading grade level</h3>

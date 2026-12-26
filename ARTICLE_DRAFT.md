@@ -35,8 +35,26 @@ I later changed the model's instructions again, and in my latest two runs it kep
 A check the reader cannot see is hard to trust, so the app now shows its work:
 
 - A summary line with a date, amount or contact has a **Show in letter** button that highlights the matching sentence.
-- The check also runs in reverse: a date, amount or time limit in the summary that is not in the letter is flagged.
+- The check also runs in reverse: a date, amount, time limit, phone number or email address in the summary that is not in the letter is flagged.
+- Code flags some mix-ups, such as "after" where the letter says "by", and a second AI reading lists statements it cannot match to the letter.
 - A dated deadline can be added to a calendar, with a reminder three days before.
+
+## Testing my own checks
+
+My first checks only asked whether each figure was present. So I planted one mistake at a time in real model summaries of 30 fictional notices and counted what got flagged.
+
+| Planted mistake | Figure checks only | With the new code checks and second reading |
+|---|---|---|
+| Wrong amount or date | 49 of 49 | 49 of 49 |
+| Date left out | 24 of 25 | 25 of 25 |
+| Two dates or two amounts swapped | 0 of 18 | 18 of 18 |
+| "Do not" added to an action | 0 of 28 | 28 of 28 |
+| "by" changed to "after" | 0 of 12 | 12 of 12 |
+| Wrong phone number | 0 of 6 | 6 of 6 |
+| Invented claim | 0 of 29 | 29 of 29 |
+| **Total** | **73 of 167** | **167 of 167** |
+
+A perfect score deserves suspicion. The planted mistakes are blunt, and I wrote the new code rules knowing what kinds I would plant. Real model mistakes can be subtler. The price is also real: 9 of the 30 untouched summaries got a warning, up from 2. Some were true mistakes, such as the issue date given as the deadline. At least one was a false alarm, and several were the second reading being strict about what counts as a deadline. Code alone caught none of the reversed actions or invented claims, and the AI alone caught none of the wrong phone numbers, so I need both.
 
 ## How it works
 
@@ -47,6 +65,7 @@ The website is hosted with the new AWS Amplify (Gen 3). Behind it, an Amplify Ge
 3. Mask names, phone numbers and similar data with Amazon Bedrock Guardrails, before the model sees anything.
 4. Ask Amazon Nova 2 Lite whether this is a government or agency notice and, if it is, to summarize it.
 5. Check the dates, amounts and reading grade in code, and retry once for each problem.
+6. Ask the model once more whether the letter supports each statement in the finished summary.
 
 AWS Step Functions connects the steps. Uploads are deleted after a day, results expire after 24 hours, and the logs never contain notice text.
 
@@ -81,4 +100,4 @@ I would also start with real phone photos of printed letters. Then I made 12 com
 
 ## What it costs to run
 
-In the evaluation, Amazon Bedrock cost about **$0.0007 per document**, including guardrail checks. This is calculated from token usage at list prices, not taken from a bill, and it leaves out Lambda and the other services. The larger cost is fixed: the AWS WAF protection on the backend is about $6 a month, whether or not anyone visits. The website is on Amplify's free plan.
+Amazon Bedrock costs about **$0.0012 per document**, including guardrail checks: $0.0007 to mask and summarize, measured in the evaluation, and about $0.0005 for the second reading, estimated from the token counts of five live runs. This is calculated from token usage at list prices, not taken from a bill, and it leaves out Lambda and the other services. The larger cost is fixed: the AWS WAF protection on the backend is about $6 a month, whether or not anyone visits. The website is on Amplify's free plan.

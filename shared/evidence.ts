@@ -6,7 +6,9 @@ const sameDate = (stated: string, inLetter: string) => (stated.startsWith('--') 
 
 const WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 
-/** Dates, amounts and time limits the summary states that the letter does not. The reverse of findMissing. */
+const CONTACT = /[\w.+-]+@[\w-]+\.[\w.]+\w|\(?\b\d{3}\)?[-. ]\d{3}[-. ]\d{4}\b/g;
+
+/** Dates, amounts and contacts the summary states that the letter does not. */
 export function findInvented(originalText: string, summary: Summary): Item[] {
   const text = summaryText(summary);
   const dates = findDates(originalText).map((d) => d.value);
@@ -27,6 +29,15 @@ export function findInvented(originalText: string, summary: Summary): Item[] {
     const n = Number(d.value.split(':')[1]);
     const word = WORDS[n - 1];
     if (!new RegExp(`\\b(?:${n}${word ? `|${word}` : ''})\\b`, 'i').test(originalText)) add('deadline', d.value, d.raw);
+  }
+  // A phone number or email address that is not in the letter could send the reader to the wrong place.
+  const digits = (s: string) => s.replace(/\D/g, '');
+  const letterContacts = originalText.match(CONTACT) ?? [];
+  for (const c of text.match(CONTACT) ?? []) {
+    const known = c.includes('@')
+      ? originalText.toLowerCase().includes(c.toLowerCase())
+      : letterContacts.some((l) => !l.includes('@') && digits(l) === digits(c));
+    if (!known) add('contact', c, c);
   }
   return [...out.values()];
 }
@@ -49,8 +60,6 @@ function sentenceAround(text: string, from: number, to: number): Range {
   while (start < from && /\s/.test(text[start]!)) start++;
   return [start, end];
 }
-
-const CONTACT = /[\w.+-]+@[\w-]+\.[\w.]+\w|\(?\b\d{3}\)?[-. ]\d{3}[-. ]\d{4}\b/g;
 
 /**
  * The sentences of the letter that hold the same dates, amounts or contacts as one summary line.

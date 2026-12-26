@@ -21,7 +21,7 @@ export const createJobSchema = z
 export const jobIdSchema = z.uuid();
 
 export const itemSchema = z.object({
-  kind: z.enum(['date', 'amount', 'deadline']),
+  kind: z.enum(['date', 'amount', 'deadline', 'contact']),
   value: z.string(),
   raw: z.string(),
 });
@@ -35,6 +35,9 @@ export const resultSchema = z.object({
   originalText: z.string(),
   /** Figures a photo was hard to read at. */
   unsure: z.array(z.string()).optional(),
+  /** Summary statements a second model reading could not support, and whether that reading ran. */
+  doubts: z.array(z.string()).optional(),
+  meaningChecked: z.boolean().optional(),
 });
 export type Result = z.infer<typeof resultSchema>;
 

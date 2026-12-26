@@ -20,6 +20,8 @@ export interface Job {
   expiresAt: number;
   originalText?: string;
   unsure?: string[];
+  doubts?: string[];
+  meaningChecked?: boolean;
   maskedText?: string;
   placeholders?: Placeholders;
   latest?: Evaluated;
