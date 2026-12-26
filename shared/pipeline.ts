@@ -1,5 +1,5 @@
 import {
-  decideRetry, evaluate, missedSentences, parseSummary, pickBetter, restoreSummary, retryInstructions,
+  decideRetry, evaluate, missedSentences, parseReply, pickBetter, restoreReply, retryInstructions,
   type Evaluated, type RetryState,
 } from './summarize';
 import { maskText, type PiiMatch } from './mask';
@@ -29,7 +29,8 @@ export async function runPipeline(originalText: string, services: Services): Pro
     const extra = retryInstructions(latest && { missing: latest.missing, grade: latest.grades.rewrite });
     modelCalls++;
     const raw = await services.callModel(masked, extra, missedSentences(masked, latest?.missing ?? []));
-    latest = evaluate(originalText, restoreSummary(parseSummary(raw), placeholders));
+    const reply = restoreReply(parseReply(raw, masked), placeholders);
+    latest = evaluate(originalText, reply.summary, reply.sources);
     first ??= latest;
     best = pickBetter(best, latest);
     const decision = decideRetry(latest, state);

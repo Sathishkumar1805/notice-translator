@@ -16,6 +16,8 @@ test('sample notice flow with a mocked backend', async ({ page }) => {
     const path = new URL(route.request().url()).pathname;
     if (path === '/mock-api/jobs') return route.fulfill({ status: 201, json: { jobId: 'e2e', upload: { url: '/mock-api/upload/e2e', fields: {} } } });
     if (path === '/mock-api/jobs/e2e') return route.fulfill({ json: { status: 'SUCCEEDED', result } });
+    if (path === '/mock-api/jobs/e2e/try')
+      return route.fulfill({ json: { before: 'Pay the bill.', after: 'Do not pay the bill.', code: [], reading: ['Do not pay the bill'], readingRan: true } });
     return route.fulfill({ json: {} });
   });
   await page.goto('/');
@@ -28,6 +30,9 @@ test('sample notice flow with a mocked backend', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Your summary' })).toBeFocused();
   await expect(page.getByText('Missing from summary')).toBeVisible();
   await expect(page.getByText('not legal or benefits advice')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Plant it' }).click();
+  await expect(page.getByText('Caught.')).toBeVisible();
 
   await page.setViewportSize({ width: 360, height: 800 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);

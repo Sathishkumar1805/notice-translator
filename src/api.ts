@@ -1,5 +1,6 @@
 import { ERROR_MESSAGES } from '../shared/errors';
-import { ALLOWED_TYPES, createdJobSchema, jobViewSchema, MAX_BYTES, type JobView, type Stage } from '../shared/schema';
+import type { Mistake } from '../shared/mistakes';
+import { ALLOWED_TYPES, createdJobSchema, jobViewSchema, MAX_BYTES, trialSchema, type JobView, type Stage, type Trial } from '../shared/schema';
 import { apiUrl } from './config';
 
 export class UserError extends Error {}
@@ -7,7 +8,8 @@ export class UserError extends Error {}
 async function call(path: string, init?: RequestInit): Promise<unknown> {
   const response = await fetch(`${apiUrl}${path}`, init);
   const body = (await response.json().catch(() => ({}))) as { message?: string };
-  if (response.status === 429 || response.status === 403) throw new UserError('Too many requests. Please wait a few minutes and try again.');
+  if (response.status === 429 || response.status === 403)
+    throw new UserError(body.message?.startsWith('You have used') ? body.message : 'Too many requests. Please wait a few minutes and try again.');
   if (!response.ok) throw new UserError(body.message ?? ERROR_MESSAGES.INTERNAL);
   return body;
 }
@@ -45,4 +47,14 @@ export async function waitForResult(jobId: string, signal: AbortSignal, onStage:
     await new Promise((resolve) => setTimeout(resolve, interval));
   }
   throw new UserError(ERROR_MESSAGES.OCR_TIMEOUT);
+}
+
+export async function tryMistake(jobId: string, mistake: Mistake): Promise<Trial> {
+  return trialSchema.parse(
+    await call(`/jobs/${jobId}/try`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mistake }),
+    }),
+  );
 }

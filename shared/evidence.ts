@@ -1,12 +1,15 @@
 import { findAmounts, findDates, findDeadlines, normalizeAmount, summaryText } from './extract';
+import { CONTACT } from './proof';
 import type { Item, Summary } from './schema';
+import { sentenceRanges, type Range } from './sentences';
+
+export type { Range };
 
 /** A date without a year starts with "--"; it matches the same month and day in any year. */
-const sameDate = (stated: string, inLetter: string) => (stated.startsWith('--') ? inLetter.endsWith(stated.slice(1)) : stated === inLetter);
+export const sameDate = (stated: string, inLetter: string) => (stated.startsWith('--') ? inLetter.endsWith(stated.slice(1)) : stated === inLetter);
 
 const WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 
-const CONTACT = /[\w.+-]+@[\w-]+\.[\w.]+\w|\(?\b\d{3}\)?[-. ]\d{3}[-. ]\d{4}\b/g;
 
 /** Dates, amounts and contacts the summary states that the letter does not. */
 export function findInvented(originalText: string, summary: Summary): Item[] {
@@ -42,23 +45,11 @@ export function findInvented(originalText: string, summary: Summary): Item[] {
   return [...out.values()];
 }
 
-export type Range = [start: number, end: number];
-
 function sentenceAround(text: string, from: number, to: number): Range {
-  // A short line that does not run on, before a capital letter, is a heading or a greeting.
-  const breaks = /[.!?](?=\s)|\n\s*\n|(?<=^.{0,50}[^a-z\n])\n(?=[A-Z])/gm;
-  let start = 0;
-  let end = text.length;
-  for (const m of text.matchAll(breaks)) {
-    const after = m.index + m[0].length;
-    if (after <= from) start = after;
-    else if (m.index >= to) {
-      end = m[0].startsWith('\n') ? m.index : after;
-      break;
-    }
-  }
-  while (start < from && /\s/.test(text[start]!)) start++;
-  return [start, end];
+  const all = sentenceRanges(text);
+  const first = all.findLast(([start]) => start <= from) ?? [0, text.length];
+  const last = all.find(([, end]) => end >= to) ?? first;
+  return [first[0], Math.max(first[1], last[1])];
 }
 
 /**

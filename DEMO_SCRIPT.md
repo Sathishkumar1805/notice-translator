@@ -17,19 +17,22 @@ The story: an AI summary once dropped an important date, so the app proves every
 | 0:30 | App home page; choose **Benefit renewal (PDF)**; press **Try a sample notice** | "So Notice Translator does not take the model's word for it." |
 | 0:45 | Progress bar and steps | "It reads the file, hides names and phone numbers before any model sees them, then writes and checks the summary." |
 | 1:00 | **What it says**; press **Show in letter** on the first line | "Plain English. And for every date and amount, one press shows the sentence it came from." |
-| 1:20 | Press **Show in letter** on another line; hold on the highlight | "Code finds that sentence, not the model." |
+| 1:20 | Press **Show in letter** on another line; hold on the highlight | "The model has to say which sentence each line came from. Code checks it, and the words you see are the letter's own." |
 | 1:35 | **Dates and amounts check** | "Code checks dates, amounts and contacts against the letter. A second AI reading looks for changed meaning. Both can miss things, so the letter stays on screen." |
 | 1:55 | **Add to your calendar** | "The deadline goes into your calendar, with a reminder three days before." |
-| 2:05 | **Reading grade level** | "Reading level, also measured in code." (Read the two numbers on screen.) |
-| 2:15 | README architecture diagram | "The site runs on the new AWS Amplify. Behind it, Step Functions reads the text, masks personal data with a Bedrock Guardrail, and calls Amazon Nova." |
-| 2:35 | Upload a picture of a recipe; show the rejection | "It also refuses what is not a notice." |
-| 2:48 | The disclaimer | "English-only demo, not legal advice. When a fact must reach someone, deliver it with code." |
+| 2:05 | **Try to fool the checks**: choose **Reverse an action**; press **Plant it** | "Do not trust my checks either. Plant a mistake. Here it says do NOT send your proof. Caught." |
+| 2:25 | README architecture diagram | "It runs on the new AWS Amplify, with Step Functions, Bedrock Guardrails and Amazon Nova." |
+| 2:38 | Upload a picture of a recipe; show the rejection | "It also refuses what is not a notice." |
+| 2:50 | The disclaimer | "English-only demo, not legal advice. When a fact must reach someone, deliver it with code." |
 
 ## If a red warning appears
 
 If the summary leaves out May 1, 2027, keep the take. Hold on the red box and say: "And here it is again. The model left the date out, and code copied the sentence from the letter." Do not fake a warning.
 
 ## Notes
+
+- The reading grade shot was dropped to make room for the planted mistake.
+- Practise the planted mistake once before recording; the model's answer can differ between runs.
 
 - Use only fictional files.
 - A recipe picture is a screenshot of any short recipe you type yourself.

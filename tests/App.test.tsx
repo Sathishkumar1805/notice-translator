@@ -86,7 +86,7 @@ describe('App states', () => {
     await upload();
     expect(await screen.findByRole('heading', { name: 'Your summary' })).toHaveFocus();
     expect(screen.getByText(/leaves out 1 item/)).toBeInTheDocument();
-    expect(screen.getByText('Not in the summary. Read this from your letter:')).toBeInTheDocument();
+    expect(screen.getByText("The summary left this out. These are your letter's own words:")).toBeInTheDocument();
     expect(document.querySelector('q')).toHaveTextContent('You must pay $10 by March 5, 2027');
     expect(screen.getByText('Missing from summary')).toBeInTheDocument();
     expect(screen.getByText('12.3')).toBeInTheDocument();

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { deadlineCalendar } from '../../shared/calendar';
-import { findInvented, locate, type Range } from '../../shared/evidence';
+import { findInvented, type Range } from '../../shared/evidence';
 import { extractItems } from '../../shared/extract';
+import { proofOf } from '../../shared/proof';
 import { findMixups } from '../../shared/roles';
 import type { Item, Result } from '../../shared/schema';
 import { missedSentences, TARGET_GRADE } from '../../shared/summarize';
 import styles from './ResultView.module.css';
+import { TryChecks } from './TryChecks';
 
 export const DISCLAIMER =
   'This is a plain-language summary, not legal or benefits advice. Check the original letter and the official agency website before acting.';
@@ -40,8 +42,8 @@ function download(date: string) {
   URL.revokeObjectURL(link.href);
 }
 
-export function ResultView({ result, mock }: { result: Result; mock: boolean }) {
-  const { summary, found, missing, grades, originalText, unsure = [], doubts = [], meaningChecked } = result;
+export function ResultView({ result, mock, jobId }: { result: Result; mock: boolean; jobId?: string }) {
+  const { summary, found, missing, grades, originalText, unsure = [], doubts = [], meaningChecked, sources } = result;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), [result]);
   // Copied from the letter by code, so it does not depend on the model.
@@ -55,7 +57,7 @@ export function ResultView({ result, mock }: { result: Result; mock: boolean }) 
   const dated = found.filter((i) => i.kind === 'deadline' && /^\d{4}-/.test(i.value));
   /** A summary line, with a button when the letter has a sentence to show for it. */
   const proven = (line: string) => {
-    const ranges = locate(originalText, line);
+    const { ranges, backed } = proofOf(originalText, line, sources);
     return (
       <>
         {line}
@@ -70,6 +72,7 @@ export function ResultView({ result, mock }: { result: Result; mock: boolean }) 
             Show in letter
           </button>
         )}
+        {!backed && <span className={styles.unbacked}>The source sentence does not match. Check your letter.</span>}
       </>
     );
   };
@@ -104,20 +107,7 @@ export function ResultView({ result, mock }: { result: Result; mock: boolean }) 
             <strong>Warning:</strong> the summary leaves out {missing.length} item{missing.length > 1 ? 's' : ''} from your
             notice: {missing.map((m) => m.raw).join('; ')}.
           </p>
-          {quotes.length > 0 ? (
-            <>
-              <p>Not in the summary. Read this from your letter:</p>
-              <ul>
-                {quotes.map((quote) => (
-                  <li key={quote}>
-                    <q>{quote}</q>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <p>Read the original text.</p>
-          )}
+          <p>{quotes.length > 0 ? 'The sentence from your letter is added to the summary below.' : 'Read the original text.'}</p>
         </div>
       )}
       {invented.length > 0 && (
@@ -192,6 +182,19 @@ export function ResultView({ result, mock }: { result: Result; mock: boolean }) 
           )}
           <h3>Agency contact</h3>
           <p>{summary.agency_contact ? proven(summary.agency_contact) : 'None listed.'}</p>
+          {quotes.length > 0 && (
+            <>
+              <h3>Also in your letter</h3>
+              <p>The summary left this out. These are your letter's own words:</p>
+              <ul>
+                {quotes.map((quote) => (
+                  <li key={quote}>
+                    <q>{quote}</q>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </article>
         <article className={styles.card} aria-label="Original text">
           <h3>Original text</h3>
@@ -243,6 +246,7 @@ export function ResultView({ result, mock }: { result: Result; mock: boolean }) 
           </p>
         </section>
       </div>
+      {jobId && !mock && <TryChecks jobId={jobId} />}
     </section>
   );
 }

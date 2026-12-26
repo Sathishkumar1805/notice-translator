@@ -156,6 +156,14 @@ export class NoticeService extends Construct {
     allow(apiFn, ['s3:PutObject'], [uploads]);
     this.stateMachine.grantStartExecution(apiFn);
 
+    // "Try to fool the checks": one second reading of a deliberately wrong summary.
+    const tryFn = fn('Try', 'try', {
+      ...tableEnv, APP_ORIGIN: appOrigin, MODEL_ID: modelId, GUARDRAIL_ID: modelGuardrail.id, GUARDRAIL_VERSION: modelGuardrail.version,
+    }, 29);
+    jobAccess(tryFn);
+    allow(tryFn, ['bedrock:InvokeModel'], modelArns);
+    allow(tryFn, ['bedrock:ApplyGuardrail'], [modelGuardrail.arn]);
+
     this.api = new apigw.RestApi(this, 'Api', {
       restApiName: `notice-${this.node.addr.slice(-8)}`,
       cloudWatchRole: false,
@@ -171,6 +179,7 @@ export class NoticeService extends Construct {
     const job = jobs.addResource('{id}');
     job.addMethod('GET', integration);
     job.addResource('start').addMethod('POST', integration);
+    job.addResource('try').addMethod('POST', new apigw.LambdaIntegration(tryFn));
     this.api.addUsagePlan('Plan', {
       throttle: { rateLimit: 10, burstLimit: 20 },
       quota: { limit: 10_000, period: apigw.Period.DAY },

@@ -12,6 +12,7 @@ import { handler as fail } from '../amplify/functions/fail';
 import { handler as mask } from '../amplify/functions/mask';
 import { handler as ocr } from '../amplify/functions/ocr';
 import { handler as summarize } from '../amplify/functions/summarize';
+import { handler as tryFn } from '../amplify/functions/try';
 import { handler as validate } from '../amplify/functions/validate';
 
 const jobId = '3f8b1c2a-9d4e-4b7a-8c1f-2a6e5d9b0c11';
@@ -36,7 +37,7 @@ beforeEach(() => {
   updates = [];
   stub(DynamoDBDocumentClient as never, (name, input) => {
     if (name === 'GetCommand') return { Item: job };
-    if (name === 'UpdateCommand') {
+    if (name === 'UpdateCommand' && input.ExpressionAttributeNames) {
       const values = Object.fromEntries(Object.entries(input.ExpressionAttributeNames as Record<string, string>)
         .map(([k, field]) => [field, input.ExpressionAttributeValues[k.replace('#k', ':v')]]));
       updates.push(values);
@@ -146,5 +147,22 @@ describe('fail and api', () => {
   it('rejects a file that is too large', async () => {
     const out = await run(api, { resource: '/jobs', httpMethod: 'POST', body: JSON.stringify({ contentType: 'image/png', size: 11 * 1024 * 1024 }) } as never);
     expect(out.statusCode).toBe(400);
+  });
+});
+
+describe('try to fool the checks', () => {
+  const call = (body: unknown) => run(tryFn, { pathParameters: { id: jobId }, body: JSON.stringify(body) } as never);
+  const summary = { what_it_says: 'A bill.', what_you_must_do: ['Pay $10 by March 5, 2027.'], deadline: null, amounts: [], agency_contact: null };
+
+  it('accepts only the fixed list of mistakes', async () => {
+    expect((await call({ mistake: 'ignore the letter' })).statusCode).toBe(400);
+  });
+  it('reports what caught a planted mistake and leaves the summary alone', async () => {
+    Object.assign(job, { status: 'SUCCEEDED', best: { summary } });
+    stub(BedrockRuntimeClient, () => ({ stopReason: 'end_turn', output: { message: { content: [{ text: '{"problems":[{"n":2}]}' }] } } }));
+    const out = JSON.parse((await call({ mistake: 'action_reversed' })).body);
+    expect(out.reading).toEqual(['Do not pay $10 by March 5, 2027.']);
+    expect(out.code).toEqual([]);
+    expect(job.best).toEqual({ summary });
   });
 });

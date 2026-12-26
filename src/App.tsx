@@ -19,7 +19,7 @@ export function App() {
       </p>
       {state.phase === 'loading' && <Progress step={state.step} />}
       <div aria-live="assertive">{state.phase === 'error' && <p className="error">{state.message}</p>}</div>
-      {state.phase === 'done' && <ResultView result={state.result} mock={state.mock} />}
+      {state.phase === 'done' && <ResultView result={state.result} mock={state.mock} jobId={state.jobId} />}
     </main>
   );
 }

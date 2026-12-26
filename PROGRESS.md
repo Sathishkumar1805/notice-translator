@@ -55,3 +55,11 @@
 - Changed the screen wording so the ticks do not suggest the whole summary is verified; corrected the demo script claim.
 - Planted-mistake test on real summaries (eval/checks.md): 73/167 before, 167/167 after; warnings on unchanged summaries 2/30 before, 9/30 after.
 - Deployed backend and site; live benefit sample and 5 simulated photos tested.
+
+## 2026-12-25: source sentences, "try to fool the checks", AWS comparison
+
+- The model names the letter sentences for each summary line; code checks them. First version failed (half the sources, 7 of 30 letters unfinished); fixed with a worked example and a tolerant reader.
+- New endpoint POST /jobs/{id}/try plants one of nine fixed mistakes; 12 tries per notice.
+- eval/checks.md: 172/173 caught, 9/30 clean summaries warned; AWS contextual grounding at 0.7: 136/173, 2/30.
+- eval/results.md rerun: 24/24, grade 9.0 to 4.5, $0.00088 per document before the second reading.
+- A test-only guardrail "notice-eval-grounding" (id y4m3yr6e59rv) was created for the comparison. It costs nothing while idle.

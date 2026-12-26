@@ -33,6 +33,8 @@ export const resultSchema = z.object({
   missing: z.array(itemSchema),
   grades: z.object({ original: z.number(), rewrite: z.number() }),
   originalText: z.string(),
+  /** The letter sentences each summary line came from. */
+  sources: z.record(z.string(), z.array(z.string())).optional(),
   /** Figures a photo was hard to read at. */
   unsure: z.array(z.string()).optional(),
   /** Summary statements a second model reading could not support, and whether that reading ran. */
@@ -53,6 +55,15 @@ export const jobViewSchema = z.object({
   result: resultSchema.optional(),
 });
 export type JobView = z.infer<typeof jobViewSchema>;
+
+export const trialSchema = z.object({
+  before: z.string(),
+  after: z.string(),
+  code: z.array(z.string()),
+  reading: z.array(z.string()),
+  readingRan: z.boolean(),
+});
+export type Trial = z.infer<typeof trialSchema>;
 
 export const createdJobSchema = z.object({
   jobId: z.string(),
