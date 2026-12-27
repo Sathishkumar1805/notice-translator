@@ -20,7 +20,10 @@ const KIND = { date: 'Date', amount: 'Amount', deadline: 'Deadline', contact: 'C
 /** The letter, with the chosen sentences marked. */
 function Letter({ text, ranges }: { text: string; ranges: Range[] }) {
   const first = useRef<HTMLElement>(null);
-  useEffect(() => first.current?.scrollIntoView?.({ block: 'center' }), [ranges]);
+  useEffect(() => {
+    // The braces matter: newer browsers return a promise here, and React would call it as a cleanup and crash.
+    first.current?.scrollIntoView?.({ block: 'center' });
+  }, [ranges]);
   let at = 0;
   return (
     <pre className={styles.original} tabIndex={0}>
@@ -46,7 +49,9 @@ function download(date: string) {
 export function ResultView({ result, mock, jobId }: { result: Result; mock: boolean; jobId?: string }) {
   const { summary, found, missing, grades, originalText, unsure = [], doubts = [], meaningChecked, sources } = result;
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), [result]);
+  useEffect(() => {
+    heading.current?.focus();
+  }, [result]);
   // Copied from the letter by code, so it does not depend on the model.
   const quotes = missedSentences(originalText, missing);
   // A figure the photo reader doubted is covered by the "Hard to read" box, not called invented.

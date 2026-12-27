@@ -81,6 +81,15 @@ describe('App states', () => {
     expect(screen.getByText(/which we could not find/)).toHaveTextContent('$99');
     expect(screen.getByRole('button', { name: 'Add March 5, 2027 to your calendar' })).toBeInTheDocument();
   });
+  it('survives a second press when scrolling returns a promise, as newer browsers do', async () => {
+    Element.prototype.scrollIntoView = () => Promise.resolve() as unknown as void;
+    serve({ status: 'SUCCEEDED', result: { ...result, missing: [] } });
+    await upload();
+    const [show] = await screen.findAllByRole('button', { name: /Show in letter/ });
+    for (let i = 0; i < 3; i++) await userEvent.click(show!);
+    expect(screen.getByRole('heading', { name: 'Your summary' })).toBeInTheDocument();
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
+  });
   it('shows the result, warning, scores, original text and disclaimer', async () => {
     serve({ status: 'SUCCEEDED', result });
     await upload();
