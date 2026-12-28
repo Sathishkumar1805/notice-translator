@@ -49,6 +49,13 @@ describe('App states', () => {
     expect(screen.getByRole('button', { name: 'Explain this notice' })).toBeDisabled();
     expect(screen.queryByRole('button', { name: 'Clear selection' })).not.toBeInTheDocument();
   });
+  it('locks the file picker and sample list while a notice is in progress', async () => {
+    serve('pending');
+    await upload();
+    expect(screen.getByLabelText(/PDF or photo/)).toBeDisabled();
+    expect(screen.getByLabelText('Fictional sample notice')).toBeDisabled();
+  });
+
   it('announces loading', async () => {
     serve('pending');
     await upload();

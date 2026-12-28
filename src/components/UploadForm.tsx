@@ -56,6 +56,7 @@ export function UploadForm({ busy, onFile }: Props) {
           type="file"
           accept="application/pdf,image/jpeg,image/png"
           onChange={(e) => setFile(e.target.files?.[0])}
+          disabled={busy}
         />
         <button type="submit" disabled={busy || !file}>
           Explain this notice
@@ -69,7 +70,7 @@ export function UploadForm({ busy, onFile }: Props) {
       <div className={styles.panel}>
         <h2>No notice handy?</h2>
         <label htmlFor="sample">Fictional sample notice</label>
-        <select id="sample" value={chosen} onChange={(e) => setChosen(Number(e.target.value))}>
+        <select id="sample" value={chosen} onChange={(e) => setChosen(Number(e.target.value))} disabled={busy}>
           {samples.map((s, i) => (
             <option key={s.file} value={i}>
               {s.title}
