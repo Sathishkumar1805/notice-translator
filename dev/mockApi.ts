@@ -6,6 +6,7 @@ import type { Plugin } from 'vite';
 import { messageFor } from '../shared/errors';
 import { isEnglish } from '../shared/language';
 import { mockServices } from '../shared/mockServices';
+import type { Layout } from '../shared/photo';
 import { runPipeline } from '../shared/pipeline';
 import type { JobView } from '../shared/schema';
 
@@ -20,11 +21,17 @@ async function bodyOf(req: IncomingMessage): Promise<string> {
 async function process(body: string): Promise<JobView> {
   const name = /filename="([^"]+)"/.exec(body)?.[1];
   const samples = JSON.parse(readFileSync('public/samples/index.json', 'utf8')) as { file: string; text: string }[];
-  const text = samples.find((s) => s.file === name)?.text;
+  let text = samples.find((s) => s.file === name)?.text;
+  // Sample photos are really read, so the marks on the photo can be tried without AWS.
+  let layout: Layout | undefined;
+  if (text && name!.endsWith('.png')) {
+    const { textFromImage } = await import('../amplify/functions/extract-text');
+    ({ text, layout } = await textFromImage(readFileSync(`public/samples/${name}`)));
+  }
   if (!text) return { status: 'FAILED', message: 'Mock mode can only read the sample notices.' };
   if (!isEnglish(text)) return { status: 'FAILED', errorCode: 'NOT_ENGLISH', message: messageFor('NOT_ENGLISH') };
   const { result } = await runPipeline(text, mockServices);
-  return { status: 'SUCCEEDED', mock: true, result: { ...result, originalText: text } };
+  return { status: 'SUCCEEDED', mock: true, result: { ...result, originalText: text, layout } };
 }
 
 export const mockApi = (): Plugin => ({

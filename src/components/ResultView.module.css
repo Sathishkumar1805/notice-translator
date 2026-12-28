@@ -37,3 +37,15 @@
   padding-left: 0.75rem;
   margin-block: 0.75rem;
 }
+
+.photo {
+  max-height: 32rem;
+  overflow: auto;
+  border: 1px solid currentColor;
+}
+
+.photo canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}

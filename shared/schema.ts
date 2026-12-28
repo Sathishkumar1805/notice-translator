@@ -33,6 +33,13 @@ export const resultSchema = z.object({
   missing: z.array(itemSchema),
   grades: z.object({ original: z.number(), rewrite: z.number() }),
   originalText: z.string(),
+  /** Where each word is on a photo, to mark it there. */
+  layout: z
+    .object({
+      turn: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]),
+      words: z.array(z.tuple([z.number(), z.number(), z.number(), z.number(), z.number(), z.number()])),
+    })
+    .optional(),
   /** The letter sentences each summary line came from. */
   sources: z.record(z.string(), z.array(z.string())).optional(),
   /** Figures a photo was hard to read at. */

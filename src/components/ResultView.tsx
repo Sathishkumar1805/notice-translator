@@ -7,6 +7,7 @@ import { proofOf } from '../../shared/proof';
 import { findMixups } from '../../shared/roles';
 import type { Item, Result } from '../../shared/schema';
 import { missedSentences, TARGET_GRADE } from '../../shared/summarize';
+import { PhotoProof } from './PhotoProof';
 import styles from './ResultView.module.css';
 import { TryChecks } from './TryChecks';
 
@@ -15,6 +16,7 @@ export const DISCLAIMER =
 // A fixed address. A link written by the model is never shown.
 export const AGENCY_LINK = 'https://www.usa.gov/agency-index';
 
+const NONE: Range[] = [];
 const KIND = { date: 'Date', amount: 'Amount', deadline: 'Deadline', contact: 'Contact' } as const;
 
 /** The letter, with the chosen sentences marked. */
@@ -46,8 +48,8 @@ function download(date: string) {
   URL.revokeObjectURL(link.href);
 }
 
-export function ResultView({ result, mock, jobId }: { result: Result; mock: boolean; jobId?: string }) {
-  const { summary, found, missing, grades, originalText, unsure = [], doubts = [], meaningChecked, sources } = result;
+export function ResultView({ result, mock, jobId, photo }: { result: Result; mock: boolean; jobId?: string; photo?: Blob }) {
+  const { layout, summary, found, missing, grades, originalText, unsure = [], doubts = [], meaningChecked, sources } = result;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus();
@@ -221,8 +223,16 @@ export function ResultView({ result, mock, jobId }: { result: Result; mock: bool
           )}
         </article>
         <article className={styles.card} aria-label="Original text">
-          <h3>Original text</h3>
-          <Letter text={originalText} ranges={current?.ranges ?? []} />
+          {photo && layout ? (
+            <>
+              <h3>Your letter</h3>
+              <PhotoProof photo={photo} layout={layout} ranges={current?.ranges ?? NONE} />
+              <h3>Text we read from it</h3>
+            </>
+          ) : (
+            <h3>Original text</h3>
+          )}
+          <Letter text={originalText} ranges={current?.ranges ?? NONE} />
         </article>
       </div>
 

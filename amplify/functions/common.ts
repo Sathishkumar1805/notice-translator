@@ -2,6 +2,7 @@ import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import type { ErrorCode } from '../../shared/errors';
 import type { Placeholders } from '../../shared/mask';
+import type { Layout } from '../../shared/photo';
 import type { Stage } from '../../shared/schema';
 import type { Evaluated, RetryState } from '../../shared/summarize';
 
@@ -20,6 +21,7 @@ export interface Job {
   expiresAt: number;
   originalText?: string;
   unsure?: string[];
+  layout?: Layout;
   doubts?: string[];
   meaningChecked?: boolean;
   maskedText?: string;

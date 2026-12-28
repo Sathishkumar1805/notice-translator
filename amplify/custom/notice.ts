@@ -109,7 +109,7 @@ export class NoticeService extends Construct {
     // Text is read inside the function, so it needs more memory and time, and its libraries unbundled.
     const ocr = fn('Ocr', 'ocr', { ...tableEnv, BUCKET_NAME: bucket.bucketName }, 120, {
       memorySize: 2048,
-      nodeModules: ['tesseract.js', 'pdfjs-dist', '@tesseract.js-data/eng'],
+      nodeModules: ['tesseract.js', 'pdfjs-dist', '@tesseract.js-data/eng', 'jimp'],
     });
     jobAccess(ocr, ['dynamodb:UpdateItem']);
     allow(ocr, ['s3:GetObject'], [uploads]);
