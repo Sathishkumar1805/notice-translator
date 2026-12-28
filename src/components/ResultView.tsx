@@ -20,12 +20,17 @@ const NONE: Range[] = [];
 const KIND = { date: 'Date', amount: 'Amount', deadline: 'Deadline', contact: 'Contact' } as const;
 
 /** The letter, with the chosen sentences marked. */
-function Letter({ text, ranges }: { text: string; ranges: Range[] }) {
+function Letter({ text, ranges, keepPage }: { text: string; ranges: Range[]; keepPage: boolean }) {
   const first = useRef<HTMLElement>(null);
   useEffect(() => {
     // The braces matter: newer browsers return a promise here, and React would call it as a cleanup and crash.
-    first.current?.scrollIntoView?.({ block: 'center' });
-  }, [ranges]);
+    const mark = first.current;
+    if (!mark) return;
+    if (!keepPage) return void mark.scrollIntoView?.({ block: 'center' });
+    // Under a photo only the text box scrolls, so the marked photo stays on screen.
+    const box = mark.parentElement!;
+    box.scrollTop += mark.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight / 3;
+  }, [ranges, keepPage]);
   let at = 0;
   return (
     <pre className={styles.original} tabIndex={0}>
@@ -232,7 +237,7 @@ export function ResultView({ result, mock, jobId, photo }: { result: Result; moc
           ) : (
             <h3>Original text</h3>
           )}
-          <Letter text={originalText} ranges={current?.ranges ?? NONE} />
+          <Letter text={originalText} ranges={current?.ranges ?? NONE} keepPage={!!(photo && layout)} />
         </article>
       </div>
 

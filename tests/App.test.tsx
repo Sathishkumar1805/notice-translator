@@ -81,6 +81,22 @@ describe('App states', () => {
     expect(screen.getByText(/which we could not find/)).toHaveTextContent('$99');
     expect(screen.getByRole('button', { name: 'Add March 5, 2027 to your calendar' })).toBeInTheDocument();
   });
+  it('keeps the page on the photo when a line is shown in the letter', async () => {
+    const context = { translate: vi.fn(), rotate: vi.fn(), drawImage: vi.fn(), setTransform: vi.fn(), fillRect: vi.fn() };
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context as never);
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => ({ width: 100, height: 200 })));
+    const scrolled: string[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) { scrolled.push(this.tagName); };
+    // One word box over "$10", on a photo that was turned a quarter.
+    const layout = { turn: 90, words: [[9, 12, 0.1, 0.2, 0.1, 0.05]] };
+    serve({ status: 'SUCCEEDED', result: { ...result, layout, summary: { ...result.summary, what_it_says: 'You owe $10.' } } });
+    await upload();
+    await userEvent.click(await screen.findByRole('button', { name: 'Show in letter: You owe $10.' }));
+    await vi.waitFor(() => expect(context.fillRect).toHaveBeenCalled());
+    expect(context.rotate).toHaveBeenCalledWith(Math.PI / 2);
+    expect(scrolled).toEqual(['DIV']);
+  });
+
   it('survives a second press when scrolling returns a promise, as newer browsers do', async () => {
     Element.prototype.scrollIntoView = () => Promise.resolve() as unknown as void;
     serve({ status: 'SUCCEEDED', result: { ...result, missing: [] } });

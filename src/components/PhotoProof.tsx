@@ -45,7 +45,10 @@ export function PhotoProof({ photo, layout, ranges }: { photo: Blob; layout: Lay
     }
     context.globalCompositeOperation = 'source-over';
     const box = frame.current;
-    if (boxes[0] && box) box.scrollTo?.({ top: boxes[0].y * target.clientHeight - box.clientHeight / 3, behavior: 'instant' });
+    if (boxes[0] && box) {
+      box.scrollTo?.({ top: boxes[0].y * target.clientHeight - box.clientHeight / 3, behavior: 'instant' });
+      box.scrollIntoView?.({ block: 'nearest' });
+    }
   }, [image, layout, ranges]);
 
   return (
