@@ -79,7 +79,7 @@ These checks can miss mistakes and can raise false alarms. The page always keeps
 | Service | Deployed | Source code |
 |---|---|---|
 | Lambda: ApiHandler | Job routes | [api.ts](../amplify/functions/api.ts) |
-| Lambda: Try | "Try to fool the checks" | [try.ts](../amplify/functions/try.ts) |
+| Lambda: Try | "Try to fool the checks" | [try.ts](../amplify/functions/try.ts), [reading.ts](../amplify/functions/reading.ts) |
 | Lambda: Validate | File checks | [validate.ts](../amplify/functions/validate.ts) |
 | Lambda: Ocr | Text from PDF or photo | [ocr.ts](../amplify/functions/ocr.ts), [extract-text.ts](../amplify/functions/extract-text.ts) |
 | Lambda: Mask | Hide personal data | [mask.ts](../amplify/functions/mask.ts) |
@@ -96,7 +96,7 @@ These checks can miss mistakes and can raise false alarms. The page always keeps
 | CloudWatch Logs | Log groups | [notice.ts](../amplify/custom/notice.ts) |
 | CloudWatch, SNS, Budgets | 2 alarms, 1 topic, 1 budget | [ops.ts](../amplify/custom/ops.ts) |
 | IAM | Roles and policies | [notice.ts](../amplify/custom/notice.ts) |
-| Amplify Gen 3 | Website | [src/](../src/), [public/](../public/), [index.html](../index.html), [amplify.jsonc](../amplify.jsonc) |
+| Amplify Gen 3 | Website | [src/](../src/), [public/](../public/), [index.html](../index.html), [amplify.jsonc](../amplify.jsonc), [vite.config.ts](../vite.config.ts) |
 
 [shared/](../shared/) has no service of its own: it is bundled into the Lambdas and the website. [backend.ts](../amplify/backend.ts) is the backend entry point.
 
