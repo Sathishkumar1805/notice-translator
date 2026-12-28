@@ -12,10 +12,12 @@ Upload a public government notice (PDF or photo) and get it in plain English, wi
 2. Stops if the notice is not English.
 3. Masks personal data with a Bedrock Guardrail before any model call.
 4. Asks Amazon Nova 2 Lite on Bedrock for a structured plain-language summary. The same call says whether the document is a government or agency notice; if not, the app stops. The screen shows which step is running.
+5. Checks in code that every date, amount and deadline is in the summary, and measures the Flesch-Kincaid reading grade. It retries at most once for missing facts and once for a reading grade above 8.
 6. Shows its proof: a summary line with a date, amount or contact links to the matching sentence in the letter, any date, amount or contact not found in the letter is flagged, the model names the letter sentences each line came from and code checks them, some mix-ups and a second AI reading's doubts are listed, you can plant a mistake and watch the checks, and a dated deadline can be added to a calendar. When a letter says only "within N days", code works out the date and shows the working.
-5. Checks in code that every date, amount and deadline is in the summary, and measures the Flesch-Kincaid reading grade. It retries once for each problem.
 
 ## Architecture
+
+Details, diagrams, development setup and deployment: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ```mermaid
 flowchart LR
@@ -26,7 +28,7 @@ flowchart LR
   A --> F[Step Functions]
   F --> V[Validate] --> O[Read text: tesseract.js / pdfjs]
   F --> M[Mask: Guardrail] --> B[Summarize: Nova on Bedrock] --> E[Evaluate]
-  E -->|one retry| B
+  E -->|up to two retries| B
   E --> D
   E -->|second reading| B2[Nova on Bedrock]
   G -->|try to fool the checks| T[Try Lambda] --> B2
