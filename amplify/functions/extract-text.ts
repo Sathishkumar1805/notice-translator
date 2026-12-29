@@ -24,10 +24,11 @@ const PLAIN = '0';
 const LOW = 60;
 /** More words than this would not fit in one database record, so the photo is not marked. */
 const MARKABLE = 3000;
-/** Larger photos are shrunk to this. Print stays sharp, and the function does not run out of memory. */
-const MAX_PIXELS = 12_500_000;
-/** Smaller photos are enlarged toward this, at most twice. On small print the reader runs words together. */
-const SHARP_PIXELS = 4_000_000;
+/**
+ * Photos are resized to this before reading, and enlarged at most twice.
+ * Above it, grain can keep the reader busy for minutes. Well below it, words run together.
+ */
+const PIXELS = 4_000_000;
 
 async function read(worker: Worker, image: Buffer, method: string) {
   await worker.setParameters({ thresholding_method: method } as unknown as Parameters<Worker['setParameters']>[0]);
@@ -46,8 +47,7 @@ export async function textFromImage(bytes: Uint8Array): Promise<Reading> {
     // The library's own memory limit is too low for a 24 megapixel phone photo. Jimp.read would drop this option.
     const picture = await Jimp.fromBuffer(Buffer.from(bytes), { 'image/jpeg': { maxMemoryUsageInMB: 1024 } }).catch(() => undefined);
     const pixels = picture ? picture.bitmap.width * picture.bitmap.height : 0;
-    if (pixels > MAX_PIXELS) picture!.scale(Math.sqrt(MAX_PIXELS / pixels));
-    else if (pixels && pixels < SHARP_PIXELS) picture!.scale(Math.min(2, Math.sqrt(SHARP_PIXELS / pixels)));
+    if (pixels) picture!.scale(Math.min(2, Math.sqrt(PIXELS / pixels)));
     // The reader gets the upright copy: by itself it only understands one of the two ways to write that tag.
     let image: Buffer = picture ? await picture.getBuffer(JimpMime.png) : Buffer.from(bytes);
     let turn: Layout['turn'] = 0;

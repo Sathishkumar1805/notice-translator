@@ -29,7 +29,7 @@ Defined in [notice.asl.json](../amplify/statemachine/notice.asl.json). Each step
 | State | Function | What it does |
 |---|---|---|
 | Validate | `validate.ts` | Checks size (10 MB), real file type and PDF page count (10) |
-| ExtractText | `ocr.ts`, `extract-text.ts` | PDF text layer with pdfjs; photos with tesseract.js. Turns sideways photos and enlarges small ones |
+| ExtractText | `ocr.ts`, `extract-text.ts` | PDF text layer with pdfjs; photos with tesseract.js. Turns sideways photos and resizes them to 4 million pixels |
 | MaskPII | `mask.ts` | Rejects non-English or very long text, then masks personal data with a Bedrock Guardrail |
 | Summarize | `summarize.ts` | Asks Nova 2 Lite for a structured summary of the masked text, restores the masked values, runs code checks |
 | Evaluate | `evaluate.ts` | Keeps the better draft. Retries at most once for missing facts and once for a reading grade above 8. Then runs a second AI reading |

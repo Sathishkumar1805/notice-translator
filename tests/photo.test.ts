@@ -21,6 +21,19 @@ describe('marks on the photo', () => {
     const { text } = await textFromImage(readFileSync('public/samples/fictional-parking-citation.png'));
     expect(text).toContain('A vehicle registered');
   }, 60_000);
+  it('reads a grainy 12 megapixel photo in seconds, not minutes', async () => {
+    const picture = await Jimp.read(readFileSync('public/samples/fictional-water-shutoff.png'));
+    picture.resize({ w: 3024, h: 4032 });
+    const { data } = picture.bitmap;
+    // Repeatable grain: the same picture on every run.
+    for (let i = 0, seed = 7; i < data.length; i += 4) {
+      seed = (seed * 16807) % 2147483647;
+      for (let c = 0; c < 3; c++) data[i + c] = Math.max(0, Math.min(255, data[i + c]! + (seed % 220) - 110));
+    }
+    const { text } = await textFromImage(await picture.getBuffer(JimpMime.jpeg, { quality: 80 }));
+    expect(text).toContain('$184.50');
+    expect(text).toContain('March 5, 2027');
+  }, 60_000);
   it('reads a sideways photo without cutting off the top', async () => {
     const picture = await Jimp.read(readFileSync('public/samples/fictional-water-shutoff.png'));
     const sideways = await picture.rotate(90).getBuffer(JimpMime.png);
