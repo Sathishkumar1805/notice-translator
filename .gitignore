@@ -13,3 +13,4 @@ playwright-report/
 public/samples/*
 !public/samples/fictional-*
 !public/samples/index.json
+DEMO_SCRIPT.md
