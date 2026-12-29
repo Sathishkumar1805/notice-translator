@@ -6,6 +6,8 @@ Upload a public government notice (PDF or photo) and get it in plain English, wi
 
 **Live demo:** https://notice-translator.amplify.app (try a sample notice). The website is hosted with AWS Amplify Gen 3; the backend is Amplify Gen 2 with custom CDK. Both are deployed from a local machine, so a push to GitHub does not update them.
 
+**Demo video:** https://youtu.be/iGiWfZEJcEQ
+
 ## What it does
 
 1. Checks the file and reads its text inside Lambda: tesseract.js for photos, pdfjs for PDFs with a text layer.
